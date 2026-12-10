@@ -5,6 +5,9 @@ same ballot over [WebMCP](https://webmachinelearning.github.io/webmcp/), through
 CopilotKit frontend tools marked `webmcp: true`. A presenter view at `/stage`
 shows the QR code and an on-page analyst agent that draws the results.
 
+Live at [taa.copilotkit.ai](https://taa.copilotkit.ai). A push to `main` deploys
+to Railway.
+
 ## Run it
 
 ```bash
