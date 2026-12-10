@@ -182,17 +182,30 @@ export function Trophy3D({
       canvas.style.cursor = "grab";
       canvas.style.touchAction = "pan-y";
 
+      const release = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        window.removeEventListener("blur", onUp);
+      };
       const onDown = (event: PointerEvent) => {
         held = true;
         moved = 0;
         fling = 0;
         grabX = lastX = event.clientX;
         lastMove = performance.now();
-        canvas.setPointerCapture(event.pointerId);
         canvas.style.cursor = "grabbing";
+        // Follow the pointer on the window, not the canvas: the drag carries on
+        // when the pointer leaves the trophy, and its release is never missed.
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+        window.addEventListener("blur", onUp);
       };
       const onMove = (event: PointerEvent) => {
         if (!held) return;
+        // The button came up somewhere that sent no event: let go now.
+        if (event.pointerType === "mouse" && event.buttons === 0) return onUp();
         const now = performance.now();
         const delta = event.clientX - lastX;
         trophy.rotation.y += delta * RADIANS_PER_PIXEL;
@@ -207,6 +220,7 @@ export function Trophy3D({
         if (!held) return;
         held = false;
         canvas.style.cursor = "grab";
+        release();
         if (still.matches) return;
         const paused = performance.now() - lastMove > 120;
         speed =
@@ -217,9 +231,6 @@ export function Trophy3D({
               : Math.max(-MAX_SPEED, Math.min(MAX_SPEED, fling));
       };
       canvas.addEventListener("pointerdown", onDown);
-      canvas.addEventListener("pointermove", onMove);
-      canvas.addEventListener("pointerup", onUp);
-      canvas.addEventListener("pointercancel", onUp);
       const settle = () => {
         if (still.matches) {
           trophy.rotation.y = -0.5;
@@ -243,6 +254,7 @@ export function Trophy3D({
 
       stop = () => {
         cancelAnimationFrame(frame);
+        release();
         resizes.disconnect();
         sight.disconnect();
         document.removeEventListener("visibilitychange", run);
