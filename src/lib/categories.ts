@@ -48,7 +48,7 @@ export const CATEGORIES = [
   category("agent", "Agent of the Year", "The agent that defined 2026.", [
     logo("Claude Code", "Anthropic", "claudecode"),
     logo("Codex", "OpenAI", "codex"),
-    logo("Cursor", "Anysphere", "cursor"),
+    logo("OpenCode", "Anomaly", "opencode"),
     logo("OpenClaw", "Peter Steinberger", "openclaw"),
     logo("Muse", "Meta", "muse"),
     logo("Hermes", "Nous Research", "hermesagent"),
@@ -61,7 +61,7 @@ export const CATEGORIES = [
     logo("Google ADK", "Google", "adk.png"),
     logo("Pi", "Earendil", "pi"),
     logo("Claude Agent SDK", "Anthropic", "claude"),
-    text("Rolled my own", "You", "DIY"),
+    logo("TanStack AI", "TanStack", "tanstack"),
   ]),
   category("protocol", "Best Supporting Protocol", "The one doing the quiet work.", [
     logo("MCP", "Anthropic, now at the Linux Foundation", "mcp"),
