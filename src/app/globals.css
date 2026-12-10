@@ -552,30 +552,12 @@ button:disabled {
   }
 }
 
+/* The picks, read back: six names and nothing else. */
 .ceremony-picks {
-  width: 100%;
-}
-.ceremony-picks li:first-child {
-  border-top: 1px solid var(--color-line);
-}
-.ceremony-picks li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0.125rem;
-  border-bottom: 1px solid var(--color-line);
-  text-align: left;
-}
-.ceremony-picks span {
-  flex: none;
-  color: var(--color-dim);
-  font-size: 0.8125rem;
-}
-.ceremony-picks strong {
-  font-size: 0.9375rem;
+  display: grid;
+  gap: 0.5rem;
   font-weight: 600;
-  text-align: right;
+  line-height: 1.25;
   text-wrap: balance;
 }
 

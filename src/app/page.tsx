@@ -314,8 +314,8 @@ function Ceremony({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
         </h2>
         <p className="ceremony-rise mt-3 text-dim">
           {saved.via === "agent"
-            ? "Your agent cast it for you."
-            : "Your votes are in."}
+            ? "Your agent cast it for you"
+            : "Your votes are in"}
         </p>
         <ol className="ceremony-picks mt-6">
           {CATEGORIES.map((category, index) => (
@@ -324,10 +324,8 @@ function Ceremony({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
               className="ceremony-rise"
               style={{ "--n": index + 1 } as React.CSSProperties}
             >
-              <span>{category.title}</span>
-              <strong>
-                {category.nominees.find((n) => n.id === saved.picks[category.id])?.name}
-              </strong>
+              <span className="sr-only">{category.title}: </span>
+              {category.nominees.find((n) => n.id === saved.picks[category.id])?.name}
             </li>
           ))}
         </ol>
