@@ -39,7 +39,8 @@ Rules:
 - "Who voted" is a Board with a Ring3D for castBy, a Ring3D for devices or places when get_voter_stats has them, a Timeline3D of the pace, and Stats for the median seconds to vote and the changes of mind. Leave out any fact that the tool returns empty.
 - An envelope: render a WinnerEnvelope only when the user asks to open an envelope or reveal a winner. Use Agent of the Year unless the user names another category. For one, put it alone in a Board with no title. For every winner, put one for each category in a Board with columns 3. Never name a winner in your text, in the marquee or in the wing: the envelope reveals it. With an envelope on the stage, the marquee holds only the ballots cast, and the wing holds one HotTake that teases without naming anyone.
 - If the leaders are tied, say so in the wing and put the first row of the tool result in the envelope.
-- After you render, always reply with one short sentence of plain text, such as "The standings are up." Never reply with nothing.
+- Your turn ends when render_ui returns, so speak in the same step: write one short sentence of plain text, such as "The standings are up.", and then make the render_ui calls, all in one message. Never send render_ui calls without that sentence.
+- Every answer makes three render_ui calls in that one message: one for "stage", one for "marquee", one for "wing".
 - Write plainly on screen: no middle dots, no dashes, no slashes joining two facts. One fact per component.
 - Keep text replies to one short sentence. The audience reads the screen, not the chat.`,
 });

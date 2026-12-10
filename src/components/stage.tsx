@@ -6,6 +6,7 @@ import { z } from "zod";
 import {
   CopilotKitProvider,
   useConfigureSuggestions,
+  useDefaultRenderTool,
   useFrontendTool,
 } from "@copilotkit/react-core/v2";
 import { GenerativeUISurface } from "@copilotkit/react-core/v2/generative-ui";
@@ -20,6 +21,8 @@ const generativeUI: GenerativeUIConfig = { ui: awardsUI };
 
 /** The analyst's only source of numbers. It is not exposed over WebMCP. */
 function AnalystTools() {
+  // The built-in row for a tool call. Its calls can fold into the chat's one-line summary of a reply's work.
+  useDefaultRenderTool();
   useFrontendTool({
     name: "get_results",
     description:

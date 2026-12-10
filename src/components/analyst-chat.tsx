@@ -80,6 +80,9 @@ const labels = {
   chatDisclaimerText: "",
 };
 
+// One line for all of a reply's work: its thinking and its tool calls fold into "Worked for 9s".
+const messageView = { toolCallDisplay: "turn" as const };
+
 export function AnalystChat() {
   return (
     <CopilotSidebar
@@ -90,6 +93,7 @@ export function AnalystChat() {
       header={header}
       welcomeScreen={Welcome}
       input={input}
+      messageView={messageView}
     />
   );
 }
