@@ -6,6 +6,7 @@ import {
 } from "@copilotkit/runtime/v2";
 import type { BuiltInAgentClassicConfig } from "@copilotkit/runtime/v2";
 import { handle } from "hono/vercel";
+import { isAdmin } from "@/lib/admin";
 import { CATEGORIES } from "@/lib/categories";
 
 const determineModel = (): BuiltInAgentClassicConfig["model"] => {
@@ -40,5 +41,15 @@ const runtime = new CopilotRuntime({
 
 const app = createCopilotEndpoint({ runtime, basePath: "/api/copilotkit" });
 
-export const GET = handle(app);
-export const POST = handle(app);
+const serve = handle(app);
+
+// Reading the runtime's description is open: the ballot page does it to register its tools.
+export const GET = serve;
+
+/** Running the agent spends the model key, so only the signed-in admin can. */
+export async function POST(request: Request) {
+  if (!(await isAdmin())) {
+    return Response.json({ error: "Sign in at /admin" }, { status: 401 });
+  }
+  return serve(request);
+}

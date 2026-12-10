@@ -2,11 +2,17 @@
 
 A ballot for a live audience. People vote on their phones; an agent can cast the
 same ballot over [WebMCP](https://webmachinelearning.github.io/webmcp/), through
-CopilotKit frontend tools marked `webmcp: true`. A presenter view at `/stage`
+CopilotKit frontend tools marked `webmcp: true`. A presenter view at `/admin`
 shows the QR code and an on-page analyst agent that draws the results.
 
 Live at [taa.copilotkit.ai](https://taa.copilotkit.ai). A push to `main` deploys
 to Railway.
+
+## The admin page
+
+`/admin` is the presenter's console: the big screen with the QR code and the
+analyst agent that draws the results. It asks for `ADMIN_PASSWORD`. Only the
+signed-in admin can run the agent or read the results; the ballot stays open.
 
 ## Run it
 
