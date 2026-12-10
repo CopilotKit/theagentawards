@@ -6,14 +6,22 @@ type Db = {
   query<T>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
 };
 
-const SCHEMA = `
-  create table if not exists ballots (
+// Run in order at start-up. Each statement is safe to run again.
+const SCHEMA = [
+  `create table if not exists ballots (
     device_id text primary key,
     picks jsonb not null,
     via text not null,
     cast_at timestamptz not null default now()
-  )
-`;
+  )`,
+  // Coarse facts about the voter's device, for the stage's statistics. No name, no address.
+  `alter table ballots add column if not exists meta jsonb not null default '{}'::jsonb`,
+  // How many times this device has cast: 1, plus one for every change.
+  `alter table ballots add column if not exists casts integer not null default 1`,
+  // When this device first cast. cast_at moves on every change.
+  `alter table ballots add column if not exists first_at timestamptz`,
+  `update ballots set first_at = cast_at where first_at is null`,
+];
 
 async function open(): Promise<Db> {
   let db: Db;
@@ -26,7 +34,7 @@ async function open(): Promise<Db> {
     await mkdir(".data", { recursive: true });
     db = new PGlite(".data/ballots");
   }
-  await db.query(SCHEMA);
+  for (const statement of SCHEMA) await db.query(statement);
   return db;
 }
 

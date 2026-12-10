@@ -76,11 +76,25 @@ function rememberDevice(id: string | null | undefined) {
   }
 }
 
+/** Coarse facts for the stage's statistics: where, in what language, how fast. Nothing that names the voter. */
+function voterMeta() {
+  try {
+    return {
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      lang: navigator.language,
+      seconds: Math.round(performance.now() / 1000),
+      width: window.innerWidth,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 async function postBallot(ballot: Saved) {
   const response = await fetch("/api/ballot", {
     method: "POST",
     headers: { "content-type": "application/json", ...deviceHeader() },
-    body: JSON.stringify(ballot),
+    body: JSON.stringify({ ...ballot, meta: voterMeta() }),
   });
   const body = await response.json();
   if (!response.ok) throw new Error(body.error ?? "The ballot was rejected");

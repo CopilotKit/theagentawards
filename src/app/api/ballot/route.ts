@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { Picks } from "@/lib/categories";
 import { PicksSchema } from "@/lib/schema";
-import { getBallot, saveBallot } from "@/lib/store";
+import { getBallot, saveBallot, type VoterMeta } from "@/lib/store";
 
 const COOKIE = "device";
 const HEADER = "x-device-id";
@@ -12,7 +12,49 @@ const DeviceId = z.string().uuid();
 const BallotInput = z.object({
   picks: PicksSchema,
   via: z.enum(["human", "agent"]),
+  // Optional, and never a reason to reject a ballot: a bad value is dropped.
+  meta: z
+    .object({
+      tz: z.string().max(64).optional().catch(undefined),
+      lang: z.string().max(16).optional().catch(undefined),
+      seconds: z.number().int().min(0).max(86_400).optional().catch(undefined),
+      width: z.number().int().min(0).max(10_000).optional().catch(undefined),
+    })
+    .optional()
+    .catch(undefined),
 });
+
+/** The kind of device, its system and its browser, read from the user-agent. */
+function describeDevice(agent: string): Pick<VoterMeta, "device" | "os" | "browser"> {
+  const os = /iPhone|iPad|iPod/.test(agent)
+    ? "iOS"
+    : /Android/.test(agent)
+      ? "Android"
+      : /Mac OS X/.test(agent)
+        ? "macOS"
+        : /Windows/.test(agent)
+          ? "Windows"
+          : /Linux|CrOS/.test(agent)
+            ? "Linux"
+            : undefined;
+  const browser = /Edg\//.test(agent)
+    ? "Edge"
+    : /Firefox\/|FxiOS/.test(agent)
+      ? "Firefox"
+      : /Chrome\/|CriOS/.test(agent)
+        ? "Chrome"
+        : /Safari\//.test(agent)
+          ? "Safari"
+          : undefined;
+  const device = /iPad|Tablet/.test(agent)
+    ? "tablet"
+    : /Mobi|iPhone|Android/.test(agent)
+      ? "phone"
+      : os
+        ? "computer"
+        : undefined;
+  return { device, os, browser };
+}
 
 /**
  * Which device is asking. The id is kept in two places on the device: an
@@ -58,6 +100,10 @@ export async function POST(request: Request) {
   await remember(deviceId);
 
   const replaced = Boolean(await getBallot(deviceId));
-  const ballot = await saveBallot(deviceId, parsed.data.picks as Picks, parsed.data.via);
+  const meta: VoterMeta = {
+    ...parsed.data.meta,
+    ...describeDevice(request.headers.get("user-agent") ?? ""),
+  };
+  const ballot = await saveBallot(deviceId, parsed.data.picks as Picks, parsed.data.via, meta);
   return NextResponse.json({ ballot, replaced, deviceId });
 }
