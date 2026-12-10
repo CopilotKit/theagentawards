@@ -341,11 +341,21 @@ button:disabled {
 }
 
 .cast {
+  min-height: 3.5rem;
   background: var(--color-gold);
   color: var(--color-black);
+  font-size: 1.5rem;
   transition:
     background 160ms linear,
-    transform 140ms var(--ease-out);
+    transform 140ms var(--ease-out),
+    min-height 240ms var(--ease-out),
+    font-size 240ms var(--ease-out);
+}
+/* The ballot is cast and the voter is reading the page: a thin strip. */
+.cast[data-compact="true"] {
+  --c: 7px;
+  min-height: 2rem;
+  font-size: 1rem;
 }
 .cast:active:not(:disabled) {
   transform: scale(0.98);

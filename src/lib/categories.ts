@@ -78,7 +78,7 @@ export const CATEGORIES = [
     logo("DeepSeek V4", "DeepSeek", "deepseek"),
     logo("GLM-5.3", "Z.ai", "zai"),
     logo("Kimi K3", "Moonshot AI", "kimi"),
-    logo("Qwen3.8", "Alibaba", "qwen"),
+    logo("Qwen 4 Max", "Alibaba", "qwen"),
     logo("Muse Spark", "Meta", "muse"),
   ]),
   category("anticipated", "Most Anticipated", "What you are waiting for in 2027.", [
