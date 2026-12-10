@@ -103,8 +103,8 @@ export const CATEGORIES = [
       "Greg Brockman, as OpenAI ships GPT-6 Astra",
     ),
     plain(
-      "Agents work a 27-hour shift",
-      "METR measures how long a task frontier models can finish",
+      "P ≠ NP",
+      "Anthropic's model proves its algebraic cousin, VP ≠ VNP",
     ),
     plain(
       "AI proves nine open Erdős problems",
