@@ -440,7 +440,7 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
   line-height: 1.55;
   animation: analyst-say 640ms var(--ease-out) backwards;
 }
-[data-testid="copilot-assistant-message"]:has(.cpk\:prose:not(:empty))::before {
+[data-testid="copilot-assistant-message"]:has(p, li, pre, h1, h2, h3, h4, table, blockquote)::before {
   content: "";
   position: absolute;
   left: 0.375rem;
@@ -713,4 +713,20 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
   html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
     transition: none !important;
   }
+}
+
+/*
+ * A reply with no words is the analyst working: it calls a tool, or it draws
+ * on the stage. It takes no row. Neither do the notes of its thinking: the
+ * running light says that it is at work.
+ */
+[data-copilot-sidebar] [data-testid="copilot-assistant-message"]:not(:has(p, li, pre, h1, h2, h3, h4, table, blockquote)),
+[data-copilot-sidebar] [data-message-id]:not([data-testid]) {
+  display: none;
+}
+
+/* Messages fade out under the header: a line of text is never cut in half by its rule. */
+[data-copilot-sidebar] [data-sidebar-chat] {
+  -webkit-mask: linear-gradient(to bottom, transparent 0.25rem, #000 1.75rem);
+  mask: linear-gradient(to bottom, transparent 0.25rem, #000 1.75rem);
 }

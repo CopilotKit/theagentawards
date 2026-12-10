@@ -34,8 +34,6 @@ function Badge({ name, size = "size-12" }: { name: string; size?: string }) {
 // Segments of one bar: gold for the first nominee, then lighter greys.
 const SHADES = ["#d4af37", "#ffffff", "#bdbdbd", "#8a8a8a", "#5e5e5e", "#414141", "#2c2c2c"];
 
-const COLUMNS = { 1: "", 2: "xl:grid-cols-2", 3: "lg:grid-cols-2 2xl:grid-cols-3" } as const;
-
 function Board({
   title,
   columns = 2,
@@ -51,15 +49,16 @@ function Board({
           </div>
         </>
       ) : null}
-      <div className={`grid gap-x-12 gap-y-10 ${COLUMNS[columns]}`}>{children}</div>
+      <div className="board-grid" data-columns={columns}>{children}</div>
     </section>
   );
 }
 
 function Leaderboard({
   title,
-  rows,
+  rows: given = [],
 }: GenerativeUIComponentProps<typeof awardsUI, "Leaderboard">) {
+  const rows = rowsOf(given);
   const max = Math.max(1, ...rows.map((row) => row.votes));
   return (
     <article data-piece>
@@ -96,8 +95,9 @@ function Leaderboard({
 
 function Breakdown({
   title,
-  groups,
+  groups: given = [],
 }: GenerativeUIComponentProps<typeof awardsUI, "Breakdown">) {
+  const groups = whole(given);
   // Every group lists the same nominees. Color them by their overall order.
   const totals = new Map<string, number>();
   for (const group of groups) {
@@ -108,7 +108,7 @@ function Breakdown({
   const names = [...totals.keys()].sort((a, b) => totals.get(b)! - totals.get(a)!);
   const shade = (name: string) => SHADES[names.indexOf(name) % SHADES.length];
   return (
-    <article data-piece className="xl:col-span-2">
+    <article data-piece className="span-all">
       <h3 className="title text-4xl text-gold">{title}</h3>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-medium">
         {names.map((name) => (
@@ -150,13 +150,18 @@ function Breakdown({
 
 function Stat({
   label,
-  value,
+  value = "",
   caption,
 }: GenerativeUIComponentProps<typeof awardsUI, "Stat">) {
   return (
-    <article data-piece>
-      <p className="title text-[7rem] leading-none text-gold tabular-nums">{value}</p>
-      <p className="mt-1 text-2xl font-semibold">{label}</p>
+    <article data-piece className="stat">
+      <p
+        className="title stat-value"
+        style={{ "--n": Math.max(2, value.length) } as React.CSSProperties}
+      >
+        {value}
+      </p>
+      <p className="mt-2 text-2xl font-semibold">{label}</p>
       {caption ? <p className="mt-2 text-lg text-dim">{caption}</p> : null}
     </article>
   );
@@ -167,7 +172,7 @@ function HotTake({
   body,
 }: GenerativeUIComponentProps<typeof awardsUI, "HotTake">) {
   return (
-    <article data-piece className="chamfer bg-gold p-0.5" style={{ "--c": "18px" } as React.CSSProperties}>
+    <article data-piece className="hot-take chamfer bg-gold p-0.5" style={{ "--c": "18px" } as React.CSSProperties}>
       <div className="chamfer h-full bg-black p-7" style={{ "--c": "17px" } as React.CSSProperties}>
         <p className="title text-5xl">{headline}</p>
         <p className="mt-4 text-xl text-dim">{body}</p>
@@ -223,6 +228,7 @@ function WinnerEnvelope({
           {/* The winner is not in the page until the envelope opens. */}
           {open ? (
             <>
+              <span className="envelope-for">{category}</span>
               {art ? (
                 <span className="envelope-art">
                   <NomineeArt art={art} />
@@ -250,17 +256,43 @@ function WinnerEnvelope({
 
 function Chart({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <article data-piece className="xl:col-span-2">
+    <article data-piece className="span-all">
       <h3 className="title text-4xl text-gold">{title}</h3>
       {children}
     </article>
   );
 }
 
+type Group = { label: string; total: number; rows: { name: string; votes: number }[] };
+
+/**
+ * Props arrive in pieces while the agent writes them. A group may not have its
+ * rows yet, and a row may not have its votes: draw what is whole.
+ */
+const whole = (groups: Partial<Group>[]): Group[] =>
+  groups
+    .filter((group) => group?.label)
+    .map((group) => ({
+      label: group.label!,
+      total: group.total ?? 0,
+      rows: rowsOf(group.rows ?? []),
+    }));
+
+/** The rows that have arrived whole. */
+const rowsOf = (rows: Partial<{ name: string; votes: number }>[]) =>
+  rows.filter(
+    (row): row is { name: string; votes: number } =>
+      Boolean(row?.name) && typeof row.votes === "number",
+  );
+
 const say = (rows: { name: string; votes: number }[]) =>
   rows.map((row) => `${row.name} ${row.votes}`).join(", ");
 
-function Podium3D({ title, rows }: GenerativeUIComponentProps<typeof awardsUI, "Podium3D">) {
+function Podium3D({
+  title,
+  rows: given = [],
+}: GenerativeUIComponentProps<typeof awardsUI, "Podium3D">) {
+  const rows = rowsOf(given);
   return (
     <Chart title={title}>
       <Chart3D build={bars(rows)} dataKey={JSON.stringify(rows)} label={`${title}: ${say(rows)}`} />
@@ -268,8 +300,8 @@ function Podium3D({ title, rows }: GenerativeUIComponentProps<typeof awardsUI, "
   );
 }
 
-function Timeline3D({ title, points }: GenerativeUIComponentProps<typeof awardsUI, "Timeline3D">) {
-  const rows = points.map((point) => ({ name: point.label, votes: point.votes }));
+function Timeline3D({ title, points = [] }: GenerativeUIComponentProps<typeof awardsUI, "Timeline3D">) {
+  const rows = rowsOf(points.map((point) => ({ name: point?.label, votes: point?.votes })));
   return (
     <Chart title={title}>
       <Chart3D
@@ -281,7 +313,8 @@ function Timeline3D({ title, points }: GenerativeUIComponentProps<typeof awardsU
   );
 }
 
-function Matrix3D({ title, groups }: GenerativeUIComponentProps<typeof awardsUI, "Matrix3D">) {
+function Matrix3D({ title, groups: given = [] }: GenerativeUIComponentProps<typeof awardsUI, "Matrix3D">) {
+  const groups = whole(given);
   return (
     <Chart title={title}>
       <Chart3D
@@ -294,7 +327,14 @@ function Matrix3D({ title, groups }: GenerativeUIComponentProps<typeof awardsUI,
   );
 }
 
-function Ring3D({ title, slices }: GenerativeUIComponentProps<typeof awardsUI, "Ring3D">) {
+function Ring3D({
+  title,
+  slices: given = [],
+}: GenerativeUIComponentProps<typeof awardsUI, "Ring3D">) {
+  const slices = rowsOf(given)
+    .filter((slice) => slice.votes > 0)
+    .sort((left, right) => right.votes - left.votes);
+  const total = Math.max(1, slices.reduce((sum, slice) => sum + slice.votes, 0));
   return (
     <article data-piece>
       <h3 className="title text-4xl text-gold">{title}</h3>
@@ -302,16 +342,28 @@ function Ring3D({ title, slices }: GenerativeUIComponentProps<typeof awardsUI, "
         build={ring(slices)}
         dataKey={JSON.stringify(slices)}
         label={`${title}: ${say(slices)}`}
-        className="h-[22rem]"
+        className="h-[19rem]"
       />
+      <ul className="ring-legend">
+        {slices.map((slice, index) => (
+          <li key={slice.name}>
+            <span aria-hidden data-rank={Math.min(index, 2)} />
+            <span className="ring-name">{slice.name}</span>
+            <span className="title ring-share">{Math.round((slice.votes / total) * 100)}%</span>
+          </li>
+        ))}
+      </ul>
     </article>
   );
 }
 
-function Ticker({ items }: GenerativeUIComponentProps<typeof awardsUI, "Ticker">) {
+function Ticker({ items = [] }: GenerativeUIComponentProps<typeof awardsUI, "Ticker">) {
   return (
     <ul data-piece className="ticker">
-      {items.map((item) => (
+      {items
+        .filter((item) => item?.label && item.value)
+        .slice(0, 4)
+        .map((item) => (
         <li key={item.label}>
           <span className="title ticker-value">{item.value}</span>
           <span className="ticker-label">{item.label}</span>
@@ -357,7 +409,7 @@ export const awardsUI = createGenerativeUI({
     },
     Stat: {
       component: Stat,
-      description: "One big number with a label, such as the total votes.",
+      description: "One big number with a label. value is the number alone, such as 26 or 58%: at most five characters. The label says what it counts.",
       props: z.object({
         label: z.string(),
         value: z.string(),
@@ -414,7 +466,7 @@ export const awardsUI = createGenerativeUI({
     Timeline3D: {
       component: Timeline3D,
       description:
-        "3D bars in time order, the busiest in gold. For the pace of voting: copy pace from get_voter_stats, and give each point a short clock time as its label, such as 7:40.",
+        "3D bars in time order, the busiest in gold. For the pace of voting: copy pace from get_voter_stats as it is: each point already has its label.",
       props: z.object({
         title: z.string(),
         points: z.array(z.object({ label: z.string(), votes: z.number().int().nonnegative() })),
@@ -423,7 +475,7 @@ export const awardsUI = createGenerativeUI({
     Ticker: {
       component: Ticker,
       description:
-        "A strip of two to five headline numbers, each with a label of one to three words. The only component of the marquee.",
+        "A strip of two to four headline facts. Each value is one number or one name, at most 14 characters, never two facts joined together. Each label is one to three words. The only component of the marquee.",
       props: z.object({
         items: z.array(z.object({ label: z.string(), value: z.string() })),
       }),

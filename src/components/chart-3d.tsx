@@ -307,14 +307,17 @@ export const bars =
           mesh.scale.y = Math.max(0.001, height * own);
         });
       },
-      labels: columns.flatMap(({ row, x, height, leads }) => [
+      // Many bars: name every other one, so the names do not run together. The leader keeps its name.
+      labels: columns.flatMap(({ row, x, height, leads }, index) => [
         {
           text: String(row.votes),
           kind: "value" as const,
           lead: leads,
           at: (): Point => [x, height * progress + 0.55, 0],
         },
-        { text: row.name, kind: "name" as const, lead: leads, at: (): Point => [x, -0.95, 1.5] },
+        ...(columns.length <= 8 || leads || index % 2 === 0
+          ? [{ text: row.name, kind: "name" as const, lead: leads, at: (): Point => [x, -0.95, 1.5] }]
+          : []),
       ]),
     };
   };
@@ -378,7 +381,8 @@ export const matrix =
     });
 
     return {
-      radius: Math.hypot(width, depth) / 2 + 1.6,
+      // Room on the right for the names of the groups.
+      radius: Math.hypot(width, depth) / 2 + 3.2,
       height: tall + 1,
       depth: depth + 2,
       grow: (value) => {
@@ -394,7 +398,7 @@ export const matrix =
           (name, column): Label => ({
             text: name,
             kind: "name",
-            at: () => [xOf(column), -0.5, depth / 2 + 1.1],
+            at: () => [xOf(column), -0.5, depth / 2 + 0.8],
           }),
         ),
         ...shown.map(
@@ -437,27 +441,16 @@ export const ring =
     });
 
     return {
-      radius: outer + 2.4,
+      radius: outer + 0.9,
       height: 2.6,
       depth: outer * 2,
       grow: (value) => {
         progress = value;
         for (const { mesh, height } of parts) mesh.scale.y = Math.max(0.001, height * value);
       },
+      // The shares are named in a legend under the chart: a name over the metal is hard to read.
       labels: [
-        ...parts.map(
-          ({ slice, middle, height, leads }): Label => ({
-            text: `${slice.name}  ${Math.round((slice.votes / total) * 100)}%`,
-            kind: "name",
-            lead: leads,
-            at: () => [
-              Math.cos(middle) * (outer + 1.5),
-              height * progress + 0.2,
-              -Math.sin(middle) * (outer + 1.5),
-            ],
-          }),
-        ),
-        { text: String(total), kind: "total", at: () => [0, 1.5 * progress + 1.6, 0] },
+        { text: String(total), kind: "total", at: () => [0, 1.5 * progress + 1.3, 0] },
       ],
     };
   };
