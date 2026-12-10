@@ -267,6 +267,18 @@ button:disabled {
   padding: 0.1875rem;
   background: var(--color-gold);
   color: var(--color-black);
+  /* The same cut corners as the tile it sits on. */
+  --k: 4px;
+  clip-path: polygon(
+    var(--k) 0,
+    calc(100% - var(--k)) 0,
+    100% var(--k),
+    100% calc(100% - var(--k)),
+    calc(100% - var(--k)) 100%,
+    var(--k) 100%,
+    0 calc(100% - var(--k)),
+    0 var(--k)
+  );
   scale: 0;
   transition: scale 200ms var(--ease-out);
 }
