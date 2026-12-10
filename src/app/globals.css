@@ -561,6 +561,24 @@ button:disabled {
   text-wrap: balance;
 }
 
+/* A past voter came back: the same screen, already settled. */
+.ceremony-still .ceremony-door,
+.ceremony-still .ceremony-trophy,
+.ceremony-still .ceremony-word > span,
+.ceremony-still .ceremony-rise {
+  animation: none;
+}
+.ceremony-still .ceremony-door {
+  border-color: transparent;
+}
+.ceremony-still .ceremony-rays {
+  animation: rays-turn 80s linear infinite;
+}
+.ceremony-still .ceremony-flash,
+.ceremony-still .ceremony-confetti {
+  display: none;
+}
+
 /* ---------- The stage ---------- */
 
 .bar {

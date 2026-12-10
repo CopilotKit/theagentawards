@@ -96,6 +96,8 @@ function useBallot() {
   const [lastVia, setLastVia] = useState<Via>("human");
   /** How many ballots this page has cast. Each one plays the ceremony. */
   const [casts, setCasts] = useState(0);
+  /** True when this device arrived with a ballot it cast on an earlier visit. */
+  const [returning, setReturning] = useState(false);
 
   /** False until the stored picks are on screen, so the first render cannot erase them. */
   const restored = useRef(false);
@@ -114,6 +116,7 @@ function useBallot() {
         rememberDevice(deviceId);
         if (!ballot) return;
         setSaved(ballot);
+        setReturning(true);
         if (!hasStored) setDraft(ballot.picks);
       })
       .catch(() => {});
@@ -147,7 +150,7 @@ function useBallot() {
     }
   }, []);
 
-  return { draft, pick, saved, error, pending, submit, lastVia, casts };
+  return { draft, pick, saved, error, pending, submit, lastVia, casts, returning };
 }
 
 type BallotState = ReturnType<typeof useBallot>;
@@ -255,7 +258,16 @@ const CONFETTI = Array.from({ length: 34 }, (_, index) => {
  * The moment after a ballot is cast: doors close over the form, the trophy
  * spins in, and the picks are read back. "Edit my ballot" returns to the form.
  */
-function Ceremony({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
+function Ceremony({
+  saved,
+  onEdit,
+  still = false,
+}: {
+  saved: Saved;
+  onEdit: () => void;
+  /** A past voter came back: show the screen as it ends, with no entrance. */
+  still?: boolean;
+}) {
   const edit = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -275,7 +287,7 @@ function Ceremony({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
   let letter = 0;
   return (
     <div
-      className="ceremony"
+      className={`ceremony ${still ? "ceremony-still" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="ceremony-title"
@@ -292,7 +304,7 @@ function Ceremony({ saved, onEdit }: { saved: Saved; onEdit: () => void }) {
 
       <div className="ceremony-body">
         <div className="ceremony-trophy">
-          <Trophy3D className="w-52" spin={30} />
+          <Trophy3D className="w-52" spin={still ? undefined : 30} />
         </div>
         <h2
           id="ceremony-title"
@@ -351,19 +363,24 @@ function Ballot({ ballot }: { ballot: BallotState }) {
   const cast = Boolean(saved) && !dirty;
 
   // Each cast plays the ceremony. An agent's picks land on the tiles first.
-  const [ceremony, setCeremony] = useState(false);
+  const [ceremony, setCeremony] = useState<false | "cast" | "returning">(false);
   const played = useRef(ballot.casts);
   useEffect(() => {
     if (ballot.casts === played.current) return;
     played.current = ballot.casts;
     navigator.vibrate?.([20, 60, 20, 60, 90]);
     const timer = window.setTimeout(
-      () => setCeremony(true),
+      () => setCeremony("cast"),
       lastVia === "agent" ? 1700 : 0,
     );
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ballot.casts]);
+
+  // A past voter lands on their cast ballot, with the way in to edit it.
+  useEffect(() => {
+    if (ballot.returning) setCeremony((current) => current || "returning");
+  }, [ballot.returning]);
 
   /** Back to the form, at the first category, with every pick still selected. */
   const editBallot = useCallback(() => {
@@ -534,7 +551,12 @@ function Ballot({ ballot }: { ballot: BallotState }) {
       </div>
 
       {ceremony && saved ? (
-        <Ceremony key={ballot.casts} saved={saved} onEdit={editBallot} />
+        <Ceremony
+          key={ballot.casts}
+          saved={saved}
+          onEdit={editBallot}
+          still={ceremony === "returning"}
+        />
       ) : null}
     </main>
   );
