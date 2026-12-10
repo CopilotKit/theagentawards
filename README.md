@@ -22,7 +22,11 @@ npm run dev
 - `src/lib/categories.ts`: the categories and nominees.
 - `src/app/page.tsx`: the ballot and its four WebMCP tools.
 - `src/app/stage/`: the presenter view and its generative UI catalog.
-- `src/lib/store.ts`: the votes. Redis (Upstash REST) when `KV_REST_API_URL` and
-  `KV_REST_API_TOKEN` are set, otherwise this process's memory.
+- `src/lib/store.ts` and `src/lib/db.ts`: the votes, in Postgres. Set
+  `DATABASE_URL` to use a server; without it an embedded Postgres (PGlite)
+  stores them in `.data/`.
+- One ballot per device: the device id is the table's primary key. It is kept
+  in an httpOnly cookie and in localStorage, so clearing one does not make a
+  new voter.
 
 Nominee logos are trademarks of their owners.

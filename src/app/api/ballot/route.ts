@@ -5,16 +5,43 @@ import type { Picks } from "@/lib/categories";
 import { PicksSchema } from "@/lib/schema";
 import { getBallot, saveBallot } from "@/lib/store";
 
-const COOKIE = "voter";
+const COOKIE = "device";
+const HEADER = "x-device-id";
+const DeviceId = z.string().uuid();
 
 const BallotInput = z.object({
   picks: PicksSchema,
   via: z.enum(["human", "agent"]),
 });
 
-export async function GET() {
-  const voterId = (await cookies()).get(COOKIE)?.value;
-  return NextResponse.json({ ballot: voterId ? ((await getBallot(voterId)) ?? null) : null });
+/**
+ * Which device is asking. The id is kept in two places on the device: an
+ * httpOnly cookie, and the page's localStorage (sent as a header). Clearing
+ * one does not make a new voter, because the other still names the device.
+ * The cookie wins when both are present.
+ */
+async function deviceIdOf(request: Request): Promise<string | undefined> {
+  const fromCookie = DeviceId.safeParse((await cookies()).get(COOKIE)?.value);
+  if (fromCookie.success) return fromCookie.data;
+  const fromHeader = DeviceId.safeParse(request.headers.get(HEADER));
+  return fromHeader.success ? fromHeader.data : undefined;
+}
+
+async function remember(deviceId: string) {
+  (await cookies()).set(COOKIE, deviceId, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * 30,
+    path: "/",
+  });
+}
+
+export async function GET(request: Request) {
+  const deviceId = await deviceIdOf(request);
+  if (!deviceId) return NextResponse.json({ ballot: null, deviceId: null });
+  await remember(deviceId);
+  return NextResponse.json({ ballot: (await getBallot(deviceId)) ?? null, deviceId });
 }
 
 export async function POST(request: Request) {
@@ -26,22 +53,11 @@ export async function POST(request: Request) {
     );
   }
 
-  // The voter id lives in an httpOnly cookie, so one browser holds one ballot
-  // whether a person or an agent submits it.
-  const jar = await cookies();
-  let voterId = jar.get(COOKIE)?.value;
-  if (!voterId) {
-    voterId = crypto.randomUUID();
-    jar.set(COOKIE, voterId, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 60 * 60 * 24 * 7,
-      path: "/",
-    });
-  }
+  // One device holds one ballot, whether a person or an agent submits it.
+  const deviceId = (await deviceIdOf(request)) ?? crypto.randomUUID();
+  await remember(deviceId);
 
-  const replaced = Boolean(await getBallot(voterId));
-  const ballot = await saveBallot(voterId, parsed.data.picks as Picks, parsed.data.via);
-  return NextResponse.json({ ballot, replaced });
+  const replaced = Boolean(await getBallot(deviceId));
+  const ballot = await saveBallot(deviceId, parsed.data.picks as Picks, parsed.data.via);
+  return NextResponse.json({ ballot, replaced, deviceId });
 }

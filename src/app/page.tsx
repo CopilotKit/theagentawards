@@ -51,14 +51,39 @@ function storeDraft(draft: Draft) {
   }
 }
 
+const DEVICE_KEY = "agent-awards:device";
+
+/**
+ * This device's id, as a request header. The server also keeps it in a cookie;
+ * this copy lets the server recognise the device after its cookies are cleared.
+ */
+function deviceHeader(): Record<string, string> {
+  try {
+    const id = localStorage.getItem(DEVICE_KEY);
+    return id ? { "x-device-id": id } : {};
+  } catch {
+    return {};
+  }
+}
+
+function rememberDevice(id: string | null | undefined) {
+  if (!id) return;
+  try {
+    localStorage.setItem(DEVICE_KEY, id);
+  } catch {
+    // See readStoredDraft.
+  }
+}
+
 async function postBallot(ballot: Saved) {
   const response = await fetch("/api/ballot", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...deviceHeader() },
     body: JSON.stringify(ballot),
   });
   const body = await response.json();
   if (!response.ok) throw new Error(body.error ?? "The ballot was rejected");
+  rememberDevice(body.deviceId);
   return body as { ballot: Saved; replaced: boolean };
 }
 
@@ -81,9 +106,10 @@ function useBallot() {
     if (hasStored) setDraft(stored);
     restored.current = true;
 
-    fetch("/api/ballot")
+    fetch("/api/ballot", { headers: deviceHeader() })
       .then((r) => r.json())
-      .then(({ ballot }: { ballot: Saved | null }) => {
+      .then(({ ballot, deviceId }: { ballot: Saved | null; deviceId: string | null }) => {
+        rememberDevice(deviceId);
         if (!ballot) return;
         setSaved(ballot);
         if (!hasStored) setDraft(ballot.picks);

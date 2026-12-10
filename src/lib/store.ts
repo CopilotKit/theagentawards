@@ -5,6 +5,7 @@ import {
   type CategoryId,
   type Picks,
 } from "./categories";
+import { query } from "./db";
 
 /** Who filled in the ballot: a person tapping the form, or an agent calling a tool. */
 export type Via = "human" | "agent";
@@ -16,58 +17,39 @@ export type SplitBy = "none" | "via" | CategoryId;
 
 type Row = { name: string; votes: number };
 
-// Where the ballots live. On a serverless host every request can land on a
-// different instance, so the votes go to Redis (Upstash, over its REST API)
-// when its credentials are set. Without them, one process holds every vote in
-// memory: fine for `next dev` and for a single long-lived server.
-const REDIS_URL = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-const REDIS_TOKEN = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-const KEY = "agent-awards:ballots";
+type Stored = { picks: Picks; via: Via; at: string };
 
-const g = globalThis as unknown as { __agentAwards?: Map<string, Ballot> };
-const memory = (g.__agentAwards ??= new Map<string, Ballot>());
+const fromRow = (row: Stored): Ballot => ({ ...row, at: Number(row.at) });
 
-/** Runs one Redis command, for example ["HGET", key, field]. */
-async function redis<T>(command: string[]): Promise<T> {
-  const response = await fetch(REDIS_URL!, {
-    method: "POST",
-    headers: { authorization: `Bearer ${REDIS_TOKEN}` },
-    body: JSON.stringify(command),
-    cache: "no-store",
-  });
-  const body = (await response.json()) as { result?: T; error?: string };
-  if (!response.ok || body.error) {
-    throw new Error(`Vote store: ${body.error ?? response.statusText}`);
-  }
-  return body.result as T;
+const COLUMNS = "picks, via, (extract(epoch from cast_at) * 1000)::bigint as at";
+
+/** The ballot that this device cast, if any. */
+export async function getBallot(deviceId: string): Promise<Ballot | undefined> {
+  const rows = await query<Stored>(
+    `select ${COLUMNS} from ballots where device_id = $1`,
+    [deviceId],
+  );
+  return rows[0] ? fromRow(rows[0]) : undefined;
 }
 
-const useRedis = Boolean(REDIS_URL && REDIS_TOKEN);
-
-export async function getBallot(voterId: string): Promise<Ballot | undefined> {
-  if (!useRedis) return memory.get(voterId);
-  const stored = await redis<string | null>(["HGET", KEY, voterId]);
-  return stored ? (JSON.parse(stored) as Ballot) : undefined;
-}
-
-/** One ballot per voter: a second submit replaces the first. */
-export async function saveBallot(voterId: string, picks: Picks, via: Via): Promise<Ballot> {
-  const saved = { picks, via, at: Date.now() };
-  if (useRedis) await redis(["HSET", KEY, voterId, JSON.stringify(saved)]);
-  else memory.set(voterId, saved);
-  return saved;
+/** One ballot per device: the device id is the primary key, so a second submit replaces the first. */
+export async function saveBallot(deviceId: string, picks: Picks, via: Via): Promise<Ballot> {
+  const rows = await query<Stored>(
+    `insert into ballots (device_id, picks, via) values ($1, $2::jsonb, $3)
+     on conflict (device_id) do update
+       set picks = excluded.picks, via = excluded.via, cast_at = now()
+     returning ${COLUMNS}`,
+    [deviceId, JSON.stringify(picks), via],
+  );
+  return fromRow(rows[0]);
 }
 
 export async function resetBallots(): Promise<void> {
-  if (useRedis) await redis(["DEL", KEY]);
-  else memory.clear();
+  await query("delete from ballots");
 }
 
 async function allBallots(): Promise<Ballot[]> {
-  if (!useRedis) return [...memory.values()];
-  // HGETALL answers with a flat list: field, value, field, value.
-  const flat = await redis<string[]>(["HGETALL", KEY]);
-  return flat.filter((_, index) => index % 2 === 1).map((value) => JSON.parse(value) as Ballot);
+  return (await query<Stored>(`select ${COLUMNS} from ballots`)).map(fromRow);
 }
 
 function tally(id: CategoryId, list: Ballot[]): Row[] {
