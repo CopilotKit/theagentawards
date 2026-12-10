@@ -12,8 +12,7 @@ to Railway.
 
 `/admin` is the presenter's console: the big screen with the QR code and the
 analyst agent that draws the results. Sign in with a `copilotkit.ai` Google
-account (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) or with `ADMIN_PASSWORD`;
-each is on while its variables are set. Only the signed-in admin can run the agent or read the results; the ballot stays open.
+account; the server needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Only the signed-in admin can run the agent or read the results; the ballot stays open.
 
 ## Run it
 

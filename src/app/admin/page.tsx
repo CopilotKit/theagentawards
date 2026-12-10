@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AdminLogin } from "@/components/admin-login";
 import { Stage } from "@/components/stage";
-import { googleSignIn, isAdmin, passwordSignIn } from "@/lib/admin";
+import { googleSignIn, isAdmin } from "@/lib/admin";
 
 export const metadata: Metadata = {
   title: "Admin | The Agent Awards",
@@ -17,8 +17,7 @@ export default async function AdminPage({
   if (await isAdmin()) return <Stage />;
   return (
     <AdminLogin
-      google={Boolean(googleSignIn())}
-      password={passwordSignIn()}
+      ready={Boolean(googleSignIn())}
       error={(await searchParams).error}
     />
   );
