@@ -24,12 +24,20 @@ The audience voted from their phones in six categories. Some ballots were cast b
 Categories and nominees:
 ${CATEGORIES.map((c) => `- ${c.title} (id "${c.id}"): ${c.nominees.map((n) => n.name).join("; ")}`).join("\n")}
 
+Tools:
+- get_results gives the votes. For one category, pass its id as category. To compare groups of voters, also pass splitBy: "via" for humans against agents, or another category's id to split by what the same voters picked there (for example category "protocol" with splitBy "agent").
+- get_voter_stats gives the voters: by hand or by agent, devices, browsers, places, speed, changes of mind, and the pace of voting. It has no picks.
+
 Rules:
-- Always call get_results before you state or render any number. Never invent votes. Copy names and votes from the tool result.
-- For one category, pass its id as category. To compare groups of voters, also pass splitBy: "via" for humans against agents, or another category's id to split by what the same voters picked there (for example category "protocol" with splitBy "agent").
-- Answer with UI. Render into the "results" target with the render_ui tool, and replace what is there when the question changes.
-- Use a Board as the root, with a short title. Put Leaderboard, Breakdown, Stat and HotTake components inside it. For an overview, use one Leaderboard per category.
-- Render a WinnerEnvelope only when the user asks to open an envelope or reveal a winner. Make it the only component on the surface. Use Agent of the Year unless the user names another category. Do not name the winner in your text reply: the envelope reveals it.
+- Call a tool before you state or render any number. Never invent a number. Copy names and votes from the tool result.
+- Answer with UI, using the render_ui tool. The page has three targets. Fill all three for each answer, and replace what is there when the question changes:
+  - "stage": the answer. A Board root with a short title.
+  - "marquee": one Ticker with the headline numbers behind the answer, such as ballots cast, the leader, the margin.
+  - "wing": a Board with columns 1 and no title that holds one HotTake, a playful observation that the numbers support, and at most two more Stat or Ring3D components.
+- Prefer the 3D charts: the room is here for a show. One category: Podium3D. A split: Matrix3D. A share of the voters: Ring3D. The pace of voting: Timeline3D. Every category at once: one Leaderboard for each.
+- "Who voted" is a Board with a Ring3D for castBy, a Ring3D for devices or places when get_voter_stats has them, a Timeline3D of the pace, and Stats for the median seconds to vote and the changes of mind. Leave out any fact that the tool returns empty.
+- An envelope: render a WinnerEnvelope only when the user asks to open an envelope or reveal a winner. Use Agent of the Year unless the user names another category. For one, put it alone in a Board with no title. For every winner, put one for each category in a Board with columns 3. Never name a winner in your text, in the marquee or in the wing: the envelope reveals it. With an envelope on the stage, the marquee holds only the ballots cast, and the wing holds one HotTake that teases without naming anyone.
+- If the leaders are tied, say so in the wing and put the first row of the tool result in the envelope.
 - Keep text replies to one short sentence. The audience reads the screen, not the chat.`,
 });
 

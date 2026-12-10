@@ -6,7 +6,8 @@ import {
   createGenerativeUI,
   type GenerativeUIComponentProps,
 } from "@copilotkit/react-core/v2/generative-ui";
-import { Check, NomineeArt, Trophy } from "@/components/art";
+import { NomineeArt, Trophy } from "@/components/art";
+import { Chart3D, bars, matrix, ring } from "@/components/chart-3d";
 import { findNominee } from "@/lib/categories";
 
 const Row = z.object({
@@ -33,21 +34,24 @@ function Badge({ name, size = "size-12" }: { name: string; size?: string }) {
 // Segments of one bar: gold for the first nominee, then lighter greys.
 const SHADES = ["#d4af37", "#ffffff", "#bdbdbd", "#8a8a8a", "#5e5e5e", "#414141", "#2c2c2c"];
 
+const COLUMNS = { 1: "", 2: "xl:grid-cols-2", 3: "lg:grid-cols-2 2xl:grid-cols-3" } as const;
+
 function Board({
   title,
+  columns = 2,
   children,
 }: GenerativeUIComponentProps<typeof awardsUI, "Board">) {
   return (
-    <section>
+    <section data-piece className="board">
       {title ? (
         <>
-          <h2 className="title text-[clamp(3rem,5.5vw,5rem)]">{title}</h2>
+          <h2 className="title board-title">{title}</h2>
           <div className="rule mt-5 mb-8" aria-hidden>
             <span />
           </div>
         </>
       ) : null}
-      <div className="grid gap-x-12 gap-y-10 xl:grid-cols-2">{children}</div>
+      <div className={`grid gap-x-12 gap-y-10 ${COLUMNS[columns]}`}>{children}</div>
     </section>
   );
 }
@@ -58,7 +62,7 @@ function Leaderboard({
 }: GenerativeUIComponentProps<typeof awardsUI, "Leaderboard">) {
   const max = Math.max(1, ...rows.map((row) => row.votes));
   return (
-    <article>
+    <article data-piece>
       <h3 className="title text-4xl text-gold">{title}</h3>
       <ol className="mt-5 grid gap-3">
         {rows.map((row, index) => {
@@ -104,7 +108,7 @@ function Breakdown({
   const names = [...totals.keys()].sort((a, b) => totals.get(b)! - totals.get(a)!);
   const shade = (name: string) => SHADES[names.indexOf(name) % SHADES.length];
   return (
-    <article className="xl:col-span-2">
+    <article data-piece className="xl:col-span-2">
       <h3 className="title text-4xl text-gold">{title}</h3>
       <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-medium">
         {names.map((name) => (
@@ -150,7 +154,7 @@ function Stat({
   caption,
 }: GenerativeUIComponentProps<typeof awardsUI, "Stat">) {
   return (
-    <article>
+    <article data-piece>
       <p className="title text-[7rem] leading-none text-gold tabular-nums">{value}</p>
       <p className="mt-1 text-2xl font-semibold">{label}</p>
       {caption ? <p className="mt-2 text-lg text-dim">{caption}</p> : null}
@@ -163,7 +167,7 @@ function HotTake({
   body,
 }: GenerativeUIComponentProps<typeof awardsUI, "HotTake">) {
   return (
-    <article className="chamfer bg-gold p-0.5" style={{ "--c": "18px" } as React.CSSProperties}>
+    <article data-piece className="chamfer bg-gold p-0.5" style={{ "--c": "18px" } as React.CSSProperties}>
       <div className="chamfer h-full bg-black p-7" style={{ "--c": "17px" } as React.CSSProperties}>
         <p className="title text-5xl">{headline}</p>
         <p className="mt-4 text-xl text-dim">{body}</p>
@@ -171,6 +175,20 @@ function HotTake({
     </article>
   );
 }
+
+/** Pieces of gold and white that fly out when an envelope opens. */
+const CONFETTI = Array.from({ length: 30 }, (_, index) => {
+  const angle = (index / 30) * Math.PI * 2 + (index % 3) * 0.2;
+  const reach = 9 + ((index * 7) % 10);
+  return {
+    "--x": `${Math.cos(angle) * reach}rem`,
+    "--y": `${Math.sin(angle) * reach - 5}rem`,
+    "--r": `${(index % 2 ? 1 : -1) * (200 + index * 23)}deg`,
+    "--d": `${(index % 6) * 35}ms`,
+    "--s": `${0.4 + (index % 4) * 0.16}rem`,
+    "--c": index % 3 === 0 ? "#ffffff" : "#d4af37",
+  } as React.CSSProperties;
+});
 
 function WinnerEnvelope({
   category,
@@ -181,59 +199,139 @@ function WinnerEnvelope({
   const [open, setOpen] = useState(false);
   const art = findNominee(winner)?.art;
   return (
-    <div className="grid place-items-center gap-10 py-10 xl:col-span-2">
-      <p className="title text-center text-6xl">{category}</p>
+    <div data-piece className="envelope-scene" data-open={open}>
+      <p className="title envelope-category">{category}</p>
       <button
         type="button"
-        className="envelope chamfer"
-        style={{ "--c": "22px" } as React.CSSProperties}
-        data-open={open}
+        className="envelope"
         aria-expanded={open}
-        aria-label={open ? `The winner is ${winner}` : "Open the envelope"}
+        aria-label={open ? `${category}: the winner is ${winner}` : `Open the envelope for ${category}`}
         onClick={() => setOpen(true)}
       >
-        <span className="envelope-card">
+        {open ? (
+          <>
+            <span className="envelope-rays" aria-hidden />
+            <span className="envelope-confetti" aria-hidden>
+              {CONFETTI.map((style, index) => (
+                <i key={index} style={style} data-bar={index % 4 === 1} />
+              ))}
+            </span>
+          </>
+        ) : null}
+        <span className="envelope-back" />
+        <span className="envelope-letter">
           {/* The winner is not in the page until the envelope opens. */}
           {open ? (
-            <span className="grid justify-items-center gap-4">
+            <>
               {art ? (
-                <span className="block size-24" style={{ "--glyph": "4rem" } as React.CSSProperties}>
+                <span className="envelope-art">
                   <NomineeArt art={art} />
                 </span>
               ) : null}
-              <span className="title text-6xl">{winner}</span>
-              <span className="text-xl font-semibold tabular-nums">
+              <span className="title envelope-winner">{winner}</span>
+              <span className="envelope-votes">
                 {votes} of {total} votes
               </span>
-            </span>
+            </>
           ) : null}
         </span>
-        <span className="envelope-door" data-side="left" />
-        <span className="envelope-door" data-side="right" />
+        <svg className="envelope-pocket" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden>
+          <path d="M0 0 50 34 100 0V62.5H0Z" />
+          <path d="M0 62.5 37 25.200M100 62.5 63 25.200" />
+        </svg>
+        <svg className="envelope-flap" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden>
+          <path d="M0 0H100L50 36Z" />
+        </svg>
         <Trophy className="envelope-seal" />
       </button>
-      <p className="flex items-center gap-2 text-xl text-dim">
-        {open ? (
-          <>
-            <Check className="size-5 text-gold" />
-            Chosen by this room, humans and agents.
-          </>
-        ) : (
-          "Click the envelope to open it."
-        )}
-      </p>
     </div>
   );
 }
 
+function Chart({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <article data-piece className="xl:col-span-2">
+      <h3 className="title text-4xl text-gold">{title}</h3>
+      {children}
+    </article>
+  );
+}
+
+const say = (rows: { name: string; votes: number }[]) =>
+  rows.map((row) => `${row.name} ${row.votes}`).join(", ");
+
+function Podium3D({ title, rows }: GenerativeUIComponentProps<typeof awardsUI, "Podium3D">) {
+  return (
+    <Chart title={title}>
+      <Chart3D build={bars(rows)} dataKey={JSON.stringify(rows)} label={`${title}: ${say(rows)}`} />
+    </Chart>
+  );
+}
+
+function Timeline3D({ title, points }: GenerativeUIComponentProps<typeof awardsUI, "Timeline3D">) {
+  const rows = points.map((point) => ({ name: point.label, votes: point.votes }));
+  return (
+    <Chart title={title}>
+      <Chart3D
+        build={bars(rows, false)}
+        dataKey={JSON.stringify(rows)}
+        label={`${title}: ${say(rows)}`}
+      />
+    </Chart>
+  );
+}
+
+function Matrix3D({ title, groups }: GenerativeUIComponentProps<typeof awardsUI, "Matrix3D">) {
+  return (
+    <Chart title={title}>
+      <Chart3D
+        build={matrix(groups)}
+        dataKey={JSON.stringify(groups)}
+        label={`${title}. ${groups.map((group) => `${group.label}: ${say(group.rows.filter((row) => row.votes > 0))}`).join(". ")}`}
+        className="h-[34rem]"
+      />
+    </Chart>
+  );
+}
+
+function Ring3D({ title, slices }: GenerativeUIComponentProps<typeof awardsUI, "Ring3D">) {
+  return (
+    <article data-piece>
+      <h3 className="title text-4xl text-gold">{title}</h3>
+      <Chart3D
+        build={ring(slices)}
+        dataKey={JSON.stringify(slices)}
+        label={`${title}: ${say(slices)}`}
+        className="h-[22rem]"
+      />
+    </article>
+  );
+}
+
+function Ticker({ items }: GenerativeUIComponentProps<typeof awardsUI, "Ticker">) {
+  return (
+    <ul data-piece className="ticker">
+      {items.map((item) => (
+        <li key={item.label}>
+          <span className="title ticker-value">{item.value}</span>
+          <span className="ticker-label">{item.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export const awardsUI = createGenerativeUI({
-  id: "goty-ballot/awards@1",
+  id: "goty-ballot/awards@2",
   components: {
     Board: {
       component: Board,
       description:
-        "The root of a results view. Put the ids of Leaderboard, Breakdown, Stat, HotTake or WinnerEnvelope components in children.",
-      props: z.object({ title: z.string().optional() }),
+        "The root of a view: an optional title over a grid of the components in children. Use columns 3 for a row of WinnerEnvelopes or Stats, 1 in a narrow place.",
+      props: z.object({
+        title: z.string().optional(),
+        columns: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+      }),
       slots: { children: "multiple" },
     },
     Leaderboard: {
@@ -275,12 +373,59 @@ export const awardsUI = createGenerativeUI({
     WinnerEnvelope: {
       component: WinnerEnvelope,
       description:
-        "A sealed envelope that reveals the winner when clicked. Render it only when asked to open the envelope or reveal the winner, alone inside a Board with no title.",
+        "A sealed envelope. The presenter clicks it: the flap lifts and the winner's card rises out. Render it only when asked for an envelope or a winner. One envelope: alone in a Board with no title. Every winner: one envelope per category in a Board with columns 3.",
       props: z.object({
         category: z.string().describe("The category title, for example: Agent of the Year"),
         winner: z.string().describe("The nominee with the most votes"),
         votes: z.number().int().nonnegative(),
         total: z.number().int().nonnegative(),
+      }),
+    },
+    Podium3D: {
+      component: Podium3D,
+      description:
+        "A 3D chart the presenter can turn: one metal bar per nominee in one category, the leader in gold. The showpiece for one category's result. Copy that category's rows from get_results, in the order given.",
+      props: z.object({ title: z.string(), rows: z.array(Row) }),
+    },
+    Matrix3D: {
+      component: Matrix3D,
+      description:
+        "A 3D field of bars: one row of bars per group of voters, one column per nominee. The showpiece for a split. Copy the groups of get_results called with splitBy.",
+      props: z.object({
+        title: z.string(),
+        groups: z.array(
+          z.object({
+            label: z.string(),
+            total: z.number().int().nonnegative(),
+            rows: z.array(Row),
+          }),
+        ),
+      }),
+    },
+    Ring3D: {
+      component: Ring3D,
+      description:
+        "A 3D ring cut into shares, largest in gold, with the total in the middle. For how the voters divide: by hand or by agent, phone or desktop, browser, place. Copy a list from get_voter_stats. Five slices at most.",
+      props: z.object({
+        title: z.string(),
+        slices: z.array(z.object({ name: z.string(), votes: z.number().int().nonnegative() })),
+      }),
+    },
+    Timeline3D: {
+      component: Timeline3D,
+      description:
+        "3D bars in time order, the busiest in gold. For the pace of voting: copy pace from get_voter_stats, and give each point a short clock time as its label, such as 7:40.",
+      props: z.object({
+        title: z.string(),
+        points: z.array(z.object({ label: z.string(), votes: z.number().int().nonnegative() })),
+      }),
+    },
+    Ticker: {
+      component: Ticker,
+      description:
+        "A strip of two to five headline numbers, each with a label of one to three words. The only component of the marquee.",
+      props: z.object({
+        items: z.array(z.object({ label: z.string(), value: z.string() })),
       }),
     },
   },

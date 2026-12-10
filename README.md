@@ -10,8 +10,11 @@ to Railway.
 
 ## The admin page
 
-`/admin` is the presenter's console: the big screen with the QR code and the
-analyst agent that draws the results. Sign in with a `copilotkit.ai` Google
+`/admin` is the presenter's console: the big screen with the QR code, and an
+analyst agent in a chat panel that starts closed. The agent draws its answers
+into three named places on the page (`marquee`, `stage` and `wing`) from the
+component catalog in `src/components/stage-catalog.tsx`: 3D charts, envelopes
+that open on a click, and statistics about the voters. Sign in with a `copilotkit.ai` Google
 account; the server needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Only the signed-in admin can run the agent or read the results; the ballot stays open.
 
 ## Run it
@@ -23,14 +26,14 @@ npm run dev
 ```
 
 - `/` is the ballot.
-- `/stage` is the presenter view.
+- `/admin` is the presenter view.
 - `POST /api/admin/reset` with header `x-admin-token: $ADMIN_TOKEN` clears the votes.
 
 ## Where things are
 
 - `src/lib/categories.ts`: the categories and nominees.
 - `src/app/page.tsx`: the ballot and its four WebMCP tools.
-- `src/app/stage/`: the presenter view and its generative UI catalog.
+- `src/components/stage.tsx`, `stage-catalog.tsx` and `chart-3d.tsx`: the presenter view, its generative UI catalog and the 3D charts.
 - `src/lib/store.ts` and `src/lib/db.ts`: the votes, in Postgres. Set
   `DATABASE_URL` to use a server; without it an embedded Postgres (PGlite)
   stores them in `.data/`.

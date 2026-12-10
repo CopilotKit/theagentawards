@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { z } from "zod";
 import {
-  CopilotChat,
   CopilotKitProvider,
+  CopilotSidebar,
   useConfigureSuggestions,
   useFrontendTool,
 } from "@copilotkit/react-core/v2";
@@ -36,20 +36,28 @@ function AnalystTools() {
     },
   });
 
+  useFrontendTool({
+    name: "get_voter_stats",
+    description:
+      "Read who voted and how, with no picks: total ballots; castBy (by hand or an agent); devices (phone, tablet, desktop); systems; browsers; places (from time zones); languages; changedTheirMind (voters who changed a pick); secondsToVote (fastest, median, slowest); and pace, the ballots in each of twelve slices of time. Lists are rows of name and votes, most common first. described is how many ballots carry device facts: older ballots do not.",
+    parameters: z.object({}),
+    handler: async () => {
+      const response = await fetch("/api/voters");
+      return JSON.stringify(await response.json());
+    },
+  });
+
   useConfigureSuggestions({
     available: "always",
     suggestions: [
       { title: "The standings", message: "Show me the standings in every category." },
-      {
-        title: "Agents by protocol",
-        message:
-          "Split Best Supporting Protocol by what people picked for Agent of the Year, with a hot take.",
-      },
+      { title: "Open the envelope", message: "Open the envelope for Agent of the Year." },
       {
         title: "Humans vs agents",
-        message: "For Agent of the Year, how did the agents vote, compared with the humans?",
+        message: "For Agent of the Year, how did the agents vote, compared with the humans? Show it in 3D.",
       },
-      { title: "Open the envelope", message: "Open the envelope for Agent of the Year." },
+      { title: "Who voted", message: "Who is in this room? Show me the voters." },
+      { title: "Every winner", message: "Bring out an envelope for every category." },
     ],
   });
 
@@ -119,26 +127,64 @@ function Lobby({ total }: { total: number | null }) {
 
 function Screen() {
   const total = useLiveTotal();
+  // The chat has a dark theme: it follows a "dark" class on the page.
+  useEffect(() => {
+    document.documentElement.classList.add("dark");
+    return () => document.documentElement.classList.remove("dark");
+  }, []);
   return (
-    <div className="grid h-screen grid-cols-[1fr_400px]">
-      <main className="overflow-auto p-12">
+    <div className="stage">
+      <header className="stage-marquee">
         <GenerativeUISurface
-          id="results"
+          id="marquee"
           ui={awardsUI}
-          description="The big screen that the audience watches. Render every answer about the poll here: a Board root that holds Leaderboard, Breakdown, Stat and HotTake components. When asked to open the envelope, replace everything with a Board that holds one WinnerEnvelope."
-          fallback={<Lobby total={total} />}
+          components={["Ticker"]}
+          description="A thin strip across the top of the big screen. One Ticker with the two to five headline numbers behind the answer on the stage."
         />
-      </main>
-      <aside className="bg-white text-black">
-        <CopilotChat
-          labels={{ chatInputPlaceholder: "Ask about the room's votes" }}
-        />
-      </aside>
+      </header>
+      <div className="stage-body">
+        <main className="stage-main">
+          <GenerativeUISurface
+            id="stage"
+            ui={awardsUI}
+            components={[
+              "Board",
+              "Leaderboard",
+              "Breakdown",
+              "Podium3D",
+              "Matrix3D",
+              "Ring3D",
+              "Timeline3D",
+              "Stat",
+              "WinnerEnvelope",
+            ]}
+            description="The big screen that the audience watches. The main answer goes here: a Board root that holds charts, or envelopes."
+            fallback={<Lobby total={total} />}
+          />
+        </main>
+        <aside className="stage-wing">
+          <GenerativeUISurface
+            id="wing"
+            ui={awardsUI}
+            components={["Board", "HotTake", "Stat", "Ring3D"]}
+            description="A narrow column beside the stage, for the commentary on the answer: a Board with columns 1 that holds a HotTake, and one or two Stats or a Ring3D."
+          />
+        </aside>
+      </div>
+      <CopilotSidebar
+        defaultOpen={false}
+        width={440}
+        labels={{
+          modalHeaderTitle: "The analyst",
+          welcomeMessageText: "Ask about the room's votes",
+          chatInputPlaceholder: "Ask a question",
+        }}
+      />
     </div>
   );
 }
 
-/** The presenter's view: the big screen on the left, the analyst agent on the right. */
+/** The presenter's view: the big screen, and the analyst agent in a panel that opens over it. */
 export function Stage() {
   return (
     <CopilotKitProvider
