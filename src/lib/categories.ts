@@ -97,7 +97,7 @@ export const CATEGORIES = [
     logo("Gemini 5", "Google DeepMind", "gemini"),
     logo("Grok 5", "xAI", "grok"),
     renamed("webmcp-on-by-default", logo("WebMCP", "Chrome and Edge", "mcp")),
-    text("GTA 6", "Rockstar Games. Godot will get here first", "VI"),
+    text("GTA 6", "Rockstar Games. Not AI, we just can't wait", "VI"),
   ]),
   category("breakthrough", "Biggest Breakthrough", "The moment of 2026.", [
     plain(
