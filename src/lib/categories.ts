@@ -1,4 +1,5 @@
 // The ballot's fixed options. Edit this file to change the categories or nominees.
+// Voting is open: to rename a nominee, wrap it in renamed() so its votes still count.
 // TODO(talk): check every nominee name against its official source before going on stage.
 
 const slug = (name: string) =>
@@ -25,6 +26,15 @@ const text = (name: string, by: string, glyph: string) => ({
   name,
   by,
   art: { glyph } as Art,
+});
+
+/**
+ * A nominee that was renamed after voting opened. Ballots store ids, so it
+ * keeps the id it had: the votes already cast for it still count.
+ */
+const renamed = <N extends { id: string }>(id: string, nominee: N): N => ({
+  ...nominee,
+  id,
 });
 
 /** A nominee with no picture: its tile is the name and the line under it. */
@@ -78,7 +88,7 @@ export const CATEGORIES = [
     logo("DeepSeek V4", "DeepSeek", "deepseek"),
     logo("GLM-5.3", "Z.ai", "zai"),
     logo("Kimi K3", "Moonshot AI", "kimi"),
-    logo("Qwen 4 Max", "Alibaba", "qwen"),
+    renamed("qwen3-8", logo("Qwen 4 Max", "Alibaba", "qwen")),
     logo("Muse Spark", "Meta", "muse"),
   ]),
   category("anticipated", "Most Anticipated", "What you are waiting for in 2027.", [
@@ -86,8 +96,8 @@ export const CATEGORIES = [
     logo("Claude 6", "Anthropic", "claude"),
     logo("Gemini 5", "Google DeepMind", "gemini"),
     logo("Grok 5", "xAI", "grok"),
-    logo("WebMCP on by default", "Chrome and Edge", "mcp"),
-    text("GTA 6", "Rockstar Games", "VI"),
+    renamed("webmcp-on-by-default", logo("WebMCP", "Chrome and Edge", "mcp")),
+    text("GTA 6", "Rockstar Games. Godot will get here first", "VI"),
   ]),
   category("breakthrough", "Biggest Breakthrough", "The moment of 2026.", [
     plain(
