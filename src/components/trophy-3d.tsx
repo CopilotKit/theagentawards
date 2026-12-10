@@ -30,8 +30,16 @@ const SECONDS_PER_TURN = 9;
  * The Agent Awards trophy as a spinning gold model. It shows the flat mark
  * until the model is ready, and keeps it if WebGL is not available.
  */
-export function Trophy3D({ className }: { className?: string }) {
+export function Trophy3D({
+  className,
+  spin,
+}: {
+  className?: string;
+  /** Radians per second to start at. The trophy then eases to its resting spin. */
+  spin?: number;
+}) {
   const holder = useRef<HTMLDivElement>(null);
+  const openingSpin = useRef(spin);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -143,7 +151,7 @@ export function Trophy3D({ className }: { className?: string }) {
 
       // Radians per second. A fling or a click changes it; it eases back to the resting spin.
       const resting = (Math.PI * 2) / SECONDS_PER_TURN;
-      let speed = resting;
+      let speed = openingSpin.current ?? resting;
       let held = false;
 
       const tick = (now: number) => {
