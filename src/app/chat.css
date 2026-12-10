@@ -1,0 +1,716 @@
+/*
+ * The analyst's chat at /admin: a panel in the stage's black, white and gold.
+ * Its markup comes from CopilotKit; src/components/analyst-chat.tsx adds the
+ * header, the empty state and the launcher's mark.
+ *
+ * Opening, in order: the panel slides in, a gold light runs down its edge, the
+ * title lands, the rule draws out from its diamond, then the line, the cues
+ * and the input box arrive one after another.
+ */
+
+/* The chat's own colours, mapped to the stage's. */
+html.dark [data-copilotkit] {
+  --background: var(--color-black);
+  --foreground: var(--color-white);
+  --card: var(--color-coal);
+  --card-foreground: var(--color-white);
+  --popover: var(--color-coal);
+  --popover-foreground: var(--color-white);
+  --muted: var(--color-raised);
+  --muted-foreground: var(--color-dim);
+  --secondary: var(--color-raised);
+  --secondary-foreground: var(--color-white);
+  --accent: var(--color-raised);
+  --accent-foreground: var(--color-white);
+  --primary: var(--color-gold);
+  --primary-foreground: var(--color-black);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-gold);
+  --radius: 0px;
+  font-family: var(--font-sans);
+}
+
+/* No round corners and no shadows anywhere in the panel. */
+[data-copilot-sidebar],
+[data-copilot-sidebar] *,
+[data-copilot-sidebar] *::before,
+[data-copilot-sidebar] *::after {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
+}
+
+/* ---------- The launcher ---------- */
+
+/*
+ * A cut-cornered plate with the analyst's diamond. At rest the diamond beats
+ * slowly and sends a faint copy of the frame outwards.
+ */
+[data-slot="chat-toggle-button"] {
+  right: 2rem;
+  bottom: 2rem;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-gold);
+  scale: 1;
+  transition:
+    opacity 420ms linear 280ms,
+    scale 700ms var(--ease-out) 280ms;
+}
+[data-slot="chat-toggle-button"]:hover {
+  scale: 1;
+}
+[data-slot="chat-toggle-button"]:active {
+  scale: 0.95;
+  transition-delay: 0ms;
+}
+[data-slot="chat-toggle-button"]:focus-visible {
+  outline: none;
+}
+/* Open: the launcher steps back under the panel. */
+[data-slot="chat-toggle-button"][data-state="open"] {
+  opacity: 0;
+  scale: 0.7;
+  pointer-events: none;
+  transition:
+    opacity 160ms linear,
+    scale 260ms var(--ease-out);
+}
+[data-slot="chat-toggle-button"] .analyst-mark {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.analyst-mark path,
+.analyst-mark g {
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.analyst-frame {
+  fill: var(--color-black);
+  stroke: var(--color-gold);
+  stroke-width: 1.5px;
+  transition:
+    fill 200ms linear,
+    stroke 200ms linear;
+}
+.analyst-echo {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 1px;
+  opacity: 0;
+  animation: analyst-echo 4800ms var(--ease-out) 1200ms infinite;
+}
+.analyst-gem {
+  animation: analyst-beat 4800ms var(--ease-out) 1200ms infinite;
+}
+.analyst-gem-core {
+  fill: currentColor;
+}
+.analyst-gem-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5px;
+  transition: scale 500ms var(--ease-out);
+}
+@keyframes analyst-echo {
+  0% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+    scale: 1.55;
+  }
+}
+@keyframes analyst-beat {
+  0%,
+  30%,
+  100% {
+    scale: 1;
+  }
+  7% {
+    scale: 1.16;
+  }
+}
+@media (hover: hover) {
+  [data-slot="chat-toggle-button"]:hover .analyst-frame {
+    fill: var(--color-raised);
+  }
+  [data-slot="chat-toggle-button"]:hover .analyst-gem-ring {
+    scale: 1.2;
+  }
+}
+[data-slot="chat-toggle-button"]:focus-visible .analyst-frame {
+  stroke: var(--color-white);
+  stroke-width: 2.5px;
+}
+
+/* ---------- The panel ---------- */
+
+[data-copilot-sidebar] {
+  border-left: 1px solid var(--color-line);
+  background: var(--color-black);
+  /* Closing: it leaves quickly. */
+  transition: transform 440ms cubic-bezier(0.55, 0, 0.8, 0.2);
+}
+[data-copilot-sidebar][aria-hidden="false"] {
+  transition: transform 680ms var(--ease-out);
+}
+/*
+ * The stage makes room beside the panel, as CopilotKit does by default, on the
+ * same curve. It reflows the stage, so it runs a little shorter than the slide.
+ */
+html.dark body {
+  transition: margin-inline-end 400ms cubic-bezier(0.55, 0, 0.8, 0.2) !important;
+}
+html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
+  transition: margin-inline-end 520ms var(--ease-out) !important;
+}
+
+/* A gold light runs down the panel's edge as it opens. */
+[data-copilot-sidebar]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  z-index: 2;
+  width: 1px;
+  background: var(--color-gold);
+  transform: scaleY(0);
+  transform-origin: top;
+  pointer-events: none;
+}
+[data-copilot-sidebar][aria-hidden="false"]::before {
+  animation: analyst-edge 1300ms var(--ease-out) 120ms;
+}
+@keyframes analyst-edge {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- The header ---------- */
+
+.analyst-header {
+  position: relative;
+  flex: none;
+  padding: 2rem 1.75rem 0;
+  text-align: center;
+}
+.analyst-title {
+  font-size: 2.75rem;
+}
+.analyst-rule {
+  margin-top: 1.25rem;
+}
+.analyst-header [data-testid="copilot-close-button"] {
+  position: absolute;
+  top: 1.25rem;
+  right: 1rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: transparent;
+  color: var(--color-dim);
+  transition: color 160ms linear;
+}
+.analyst-header [data-testid="copilot-close-button"] svg {
+  width: 1.375rem;
+  height: 1.375rem;
+  transition: rotate 400ms var(--ease-out);
+}
+@media (hover: hover) {
+  .analyst-header [data-testid="copilot-close-button"]:hover {
+    background: transparent;
+    color: var(--color-white);
+  }
+  .analyst-header [data-testid="copilot-close-button"]:hover svg {
+    rotate: 90deg;
+  }
+}
+.analyst-header [data-testid="copilot-close-button"]:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: -2px;
+  color: var(--color-white);
+}
+
+/* ---------- The empty chat ---------- */
+
+.analyst-welcome {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding-top: 2.25rem;
+}
+.analyst-welcome-line {
+  margin-inline: 1.75rem;
+  color: var(--color-dim);
+  font-size: 1.375rem;
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+}
+.analyst-cues {
+  margin: 2rem 1.75rem 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+.analyst-welcome-input {
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+/* ---------- Cues: the suggested questions, as a list ---------- */
+
+[data-copilot-sidebar] [data-testid="copilot-suggestions"] {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+[data-testid="copilot-scroll-content"] div:has(> [data-testid="copilot-suggestions"]) {
+  margin-top: 2rem;
+  padding: 0;
+}
+[data-copilot-sidebar] [data-slot="suggestion-pill"] {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: 3.5rem;
+  align-items: center;
+  padding: 0.75rem 0.5rem 0.75rem 1.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-white);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: left;
+  pointer-events: auto;
+  transition: color 160ms linear;
+}
+[data-copilot-sidebar] [data-slot="suggestion-pill"]:first-child {
+  border-top: 1px solid var(--color-line);
+}
+[data-copilot-sidebar] [data-slot="suggestion-pill"] > span {
+  white-space: normal;
+  font-weight: inherit;
+  line-height: 1.3;
+  transition: translate 360ms var(--ease-out);
+}
+/* A diamond marks each cue. A gold rule draws under the one in reach. */
+[data-copilot-sidebar] [data-slot="suggestion-pill"]::before {
+  content: "";
+  position: absolute;
+  left: 0.375rem;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  background: var(--color-line);
+  rotate: 45deg;
+  transition:
+    background-color 160ms linear,
+    scale 360ms var(--ease-out);
+}
+[data-copilot-sidebar] [data-slot="suggestion-pill"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 520ms var(--ease-out);
+}
+@media (hover: hover) {
+  [data-copilot-sidebar] [data-slot="suggestion-pill"]:hover:not(:disabled) {
+    background: transparent;
+    color: var(--color-white);
+  }
+  [data-copilot-sidebar] [data-slot="suggestion-pill"]:hover:not(:disabled) > span {
+    translate: 0.375rem 0;
+  }
+  [data-copilot-sidebar] [data-slot="suggestion-pill"]:hover:not(:disabled)::before {
+    background: var(--color-gold);
+    scale: 1.3;
+  }
+  [data-copilot-sidebar] [data-slot="suggestion-pill"]:hover:not(:disabled)::after {
+    transform: scaleX(1);
+  }
+}
+[data-copilot-sidebar] [data-slot="suggestion-pill"]:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: -2px;
+}
+[data-copilot-sidebar] [data-slot="suggestion-pill"]:focus-visible::before {
+  background: var(--color-gold);
+}
+[data-copilot-sidebar] [data-slot="suggestion-pill"]:active:not(:disabled) > span {
+  translate: 0.625rem 0;
+  transition-duration: 120ms;
+}
+[data-copilot-sidebar] [data-slot="suggestion-pill"]:disabled {
+  color: var(--color-dim);
+  opacity: 1;
+}
+/* After a conversation starts, the cues sit lower and smaller under it. */
+[data-testid="copilot-scroll-content"] [data-slot="suggestion-pill"] {
+  min-height: 3rem;
+  font-size: 1rem;
+  color: var(--color-dim);
+}
+
+/* ---------- Messages ---------- */
+
+[data-sidebar-chat] div:has(> [data-testid="copilot-scroll-content"]) {
+  padding-inline: 1.75rem;
+}
+[data-copilot-sidebar] [data-testid="copilot-scroll-content"] > div {
+  padding-inline: 0;
+}
+[data-copilot-sidebar] .cpk\:prose {
+  max-width: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+[data-copilot-sidebar] .cpk\:prose :where(p, ul, ol) {
+  margin: 0;
+}
+[data-copilot-sidebar] .cpk\:prose :where(p, ul, ol) + :where(p, ul, ol) {
+  margin-top: 0.75em;
+}
+[data-copilot-sidebar] .cpk\:prose :where(strong) {
+  color: var(--color-white);
+  font-weight: 700;
+}
+
+/* The presenter's question: a cut-cornered plate on the right. */
+[data-testid="copilot-user-message"] {
+  padding-top: 2rem;
+  animation: analyst-ask 560ms var(--ease-out) backwards;
+}
+[data-testid="copilot-user-message"] > div:not([data-testid]) {
+  --c: 10px;
+  max-width: 88%;
+  padding: 0.75rem 1.125rem;
+  background: var(--color-raised);
+  color: var(--color-white);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.45;
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+/* The analyst's reply: plain words behind a gold diamond. */
+[data-testid="copilot-assistant-message"] {
+  position: relative;
+  margin-top: 1.5rem;
+  padding-left: 1.75rem;
+  color: var(--color-white);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  animation: analyst-say 640ms var(--ease-out) backwards;
+}
+[data-testid="copilot-assistant-message"]:has(.cpk\:prose:not(:empty))::before {
+  content: "";
+  position: absolute;
+  left: 0.375rem;
+  top: 0.6em;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--color-gold);
+  rotate: 45deg;
+}
+/* Copy, rate and edit are for a desk, not a projector. */
+[data-copilot-sidebar] [data-testid="copilot-user-toolbar"],
+[data-copilot-sidebar] [data-testid="copilot-assistant-toolbar"] {
+  display: none;
+}
+@keyframes analyst-ask {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}
+@keyframes analyst-say {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+}
+
+/* Thinking: a gold diamond, and a light running along a hairline beside it. */
+[data-copilot-sidebar] [data-testid="copilot-loading-cursor"] {
+  position: relative;
+  width: 5rem;
+  height: 1px;
+  margin: 1.75rem 0 0.75rem 1.75rem;
+  background: var(--color-line);
+  animation: none;
+  overflow: visible;
+}
+[data-copilot-sidebar] [data-testid="copilot-loading-cursor"]::before {
+  content: "";
+  position: absolute;
+  left: -1.375rem;
+  top: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--color-gold);
+  rotate: 45deg;
+  animation: analyst-think 1400ms ease-in-out infinite;
+}
+[data-copilot-sidebar] [data-testid="copilot-loading-cursor"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.5rem;
+  height: 1px;
+  background: var(--color-gold);
+  animation: analyst-run 1400ms ease-in-out infinite alternate;
+}
+@keyframes analyst-think {
+  50% {
+    scale: 0.6;
+    opacity: 0.5;
+  }
+}
+@keyframes analyst-run {
+  to {
+    transform: translateX(3.5rem);
+  }
+}
+
+[data-copilot-sidebar] [data-testid="copilot-scroll-to-bottom"] {
+  border: 1px solid var(--color-line);
+  background: var(--color-coal);
+  color: var(--color-white);
+}
+@media (hover: hover) {
+  [data-copilot-sidebar] [data-testid="copilot-scroll-to-bottom"]:hover {
+    border-color: var(--color-gold);
+    background: var(--color-coal);
+  }
+}
+
+/* ---------- The input box ---------- */
+
+[data-sidebar-chat] div:has(> [data-testid="copilot-chat-input"]) {
+  padding: 0 1.75rem 1.75rem;
+}
+/* A hairline frame with cut corners: a fill layer sits 1px inside the frame layer. */
+[data-copilot-sidebar] [data-testid="copilot-chat-input"] {
+  --c: 12px;
+  padding: 1px;
+  background: var(--color-line);
+  transition: background-color 240ms linear;
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+[data-copilot-sidebar] [data-testid="copilot-chat-input"]:focus-within {
+  background: var(--color-gold);
+}
+[data-copilot-sidebar] [data-testid="copilot-chat-input"] > div {
+  --k: 11.6px;
+  padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+  background: var(--color-coal);
+  column-gap: 0.75rem;
+  clip-path: polygon(
+    var(--k) 0,
+    calc(100% - var(--k)) 0,
+    100% var(--k),
+    100% calc(100% - var(--k)),
+    calc(100% - var(--k)) 100%,
+    var(--k) 100%,
+    0 calc(100% - var(--k)),
+    0 var(--k)
+  );
+}
+[data-testid="copilot-chat-textarea"] {
+  color: var(--color-white);
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+[data-testid="copilot-chat-textarea"]::placeholder {
+  color: var(--color-dim);
+}
+[data-copilot-sidebar] [data-testid="copilot-chat-input"] div:has(> [data-testid="copilot-send-button"]) {
+  margin: 0;
+}
+[data-copilot-sidebar] [data-testid="copilot-send-button"] {
+  --c: 6px;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: var(--color-gold);
+  color: var(--color-black);
+  opacity: 1;
+  transition:
+    background-color 160ms linear,
+    color 160ms linear,
+    scale 160ms var(--ease-out);
+  clip-path: polygon(
+    var(--c) 0,
+    calc(100% - var(--c)) 0,
+    100% var(--c),
+    100% calc(100% - var(--c)),
+    calc(100% - var(--c)) 100%,
+    var(--c) 100%,
+    0 calc(100% - var(--c)),
+    0 var(--c)
+  );
+}
+[data-copilot-sidebar] [data-testid="copilot-send-button"] svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+[data-copilot-sidebar] [data-testid="copilot-send-button"]:disabled {
+  background: var(--color-raised);
+  color: var(--color-dim);
+  opacity: 1;
+}
+@media (hover: hover) {
+  [data-copilot-sidebar] [data-testid="copilot-send-button"]:hover:not(:disabled) {
+    background: var(--color-white);
+    color: var(--color-black);
+  }
+}
+[data-copilot-sidebar] [data-testid="copilot-send-button"]:active:not(:disabled) {
+  scale: 0.92;
+}
+[data-copilot-sidebar] [data-testid="copilot-send-button"]:focus-visible {
+  outline: none;
+  background: var(--color-white);
+}
+
+/* ---------- The opening, staged ---------- */
+
+[data-copilot-sidebar][aria-hidden="false"] .analyst-title {
+  animation: analyst-land 760ms var(--ease-out) 160ms backwards;
+}
+[data-copilot-sidebar][aria-hidden="false"] [data-testid="copilot-close-button"] {
+  animation: analyst-fade 520ms linear 420ms backwards;
+}
+[data-copilot-sidebar][aria-hidden="false"] .analyst-rule > span {
+  animation: analyst-diamond 620ms var(--ease-out) 260ms backwards;
+}
+[data-copilot-sidebar][aria-hidden="false"] .analyst-rule::before,
+[data-copilot-sidebar][aria-hidden="false"] .analyst-rule::after {
+  animation: analyst-draw 900ms var(--ease-out) 340ms backwards;
+}
+.analyst-rule::before {
+  transform-origin: right;
+}
+.analyst-rule::after {
+  transform-origin: left;
+}
+[data-copilot-sidebar][aria-hidden="false"] .analyst-welcome-line {
+  animation: analyst-rise 700ms var(--ease-out) 420ms backwards;
+}
+[data-copilot-sidebar][aria-hidden="false"] [data-slot="suggestion-pill"] {
+  animation: analyst-rise 640ms var(--ease-out) calc(500ms + var(--n, 0) * 60ms) backwards;
+}
+[data-slot="suggestion-pill"]:nth-child(2) {
+  --n: 1;
+}
+[data-slot="suggestion-pill"]:nth-child(3) {
+  --n: 2;
+}
+[data-slot="suggestion-pill"]:nth-child(4) {
+  --n: 3;
+}
+[data-slot="suggestion-pill"]:nth-child(5) {
+  --n: 4;
+}
+[data-slot="suggestion-pill"]:nth-child(n + 6) {
+  --n: 5;
+}
+[data-copilot-sidebar][aria-hidden="false"] [data-testid="copilot-message-list"] {
+  animation: analyst-rise 700ms var(--ease-out) 380ms backwards;
+}
+[data-copilot-sidebar][aria-hidden="false"] [data-testid="copilot-chat-input"] {
+  animation: analyst-rise 760ms var(--ease-out) 760ms backwards;
+}
+@keyframes analyst-land {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(1.04);
+  }
+}
+@keyframes analyst-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes analyst-diamond {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+@keyframes analyst-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes analyst-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.875rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="chat-toggle-button"],
+  [data-slot="chat-toggle-button"] *,
+  [data-copilot-sidebar],
+  [data-copilot-sidebar] *,
+  [data-copilot-sidebar]::before,
+  [data-copilot-sidebar] *::before,
+  [data-copilot-sidebar] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html.dark body,
+  html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
+    transition: none !important;
+  }
+}

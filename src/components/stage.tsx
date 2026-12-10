@@ -5,7 +5,6 @@ import { QRCodeSVG } from "qrcode.react";
 import { z } from "zod";
 import {
   CopilotKitProvider,
-  CopilotSidebar,
   useConfigureSuggestions,
   useFrontendTool,
 } from "@copilotkit/react-core/v2";
@@ -15,6 +14,7 @@ import { CATEGORY_IDS } from "@/lib/categories";
 import { SplitBySchema } from "@/lib/schema";
 import { Trophy3D } from "./trophy-3d";
 import { awardsUI } from "./stage-catalog";
+import { AnalystChat } from "./analyst-chat";
 
 const generativeUI: GenerativeUIConfig = { ui: awardsUI };
 
@@ -171,15 +171,7 @@ function Screen() {
           />
         </aside>
       </div>
-      <CopilotSidebar
-        defaultOpen={false}
-        width={440}
-        labels={{
-          modalHeaderTitle: "The analyst",
-          welcomeMessageText: "Ask about the room's votes",
-          chatInputPlaceholder: "Ask a question",
-        }}
-      />
+      <AnalystChat />
     </div>
   );
 }

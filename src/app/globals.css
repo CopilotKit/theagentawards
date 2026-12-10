@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./ceremony.css";
 @import "./stage.css";
+@import "./chat.css";
 
 @theme {
   --color-black: #000000;
