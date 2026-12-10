@@ -376,10 +376,19 @@ button:disabled {
   background: var(--color-line);
   color: var(--color-dim);
 }
+/* Cast: a gold frame. A black layer inside the gold one keeps the cut corners drawn. */
 .cast[data-done="true"]:disabled {
-  background: var(--color-black);
+  position: relative;
+  background: var(--color-gold);
   color: var(--color-gold);
-  box-shadow: inset 0 0 0 2px var(--color-gold);
+}
+.cast[data-done="true"]:disabled::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background: var(--color-black);
+  clip-path: inherit;
 }
 .cast:focus-visible {
   outline: 2px solid var(--color-white);
