@@ -349,8 +349,8 @@ function Ballot({ ballot }: { ballot: BallotState }) {
           The Agent Awards
         </h1>
         <p className="mx-auto mt-5 max-w-xs text-dim">
-          Six categories, one ballot. Tap your picks, or ask your agent to cast
-          them for you.
+          Let&apos;s celebrate the agents, models and moments that defined 2026.
+          Tap your picks, or ask your agent to cast them.
         </p>
       </header>
 

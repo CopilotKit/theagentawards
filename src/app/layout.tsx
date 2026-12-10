@@ -6,10 +6,24 @@ import "./globals.css";
 const display = Big_Shoulders({ variable: "--font-display", subsets: ["latin"] });
 const sans = Hanken_Grotesk({ variable: "--font-sans", subsets: ["latin"] });
 
+// The same line as the ballot's opening, so a shared link reads like the page.
+const description =
+  "Let's celebrate the agents, models and moments that defined 2026. Tap your picks, or ask your agent to cast them.";
+
+// The icon and the link preview image are the files beside this one:
+// icon.svg, apple-icon.png, opengraph-image.png and twitter-image.png.
 export const metadata: Metadata = {
+  metadataBase: new URL("https://taa.copilotkit.ai"),
   title: "The Agent Awards",
-  description:
-    "Six categories. Vote by hand, or let your agent vote for you over WebMCP.",
+  description,
+  openGraph: {
+    title: "The Agent Awards",
+    description,
+    url: "/",
+    siteName: "The Agent Awards",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image", title: "The Agent Awards", description },
 };
 
 export const viewport: Viewport = { themeColor: "#000000", viewportFit: "cover" };

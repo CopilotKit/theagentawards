@@ -90,31 +90,38 @@ export function Ceremony({
             </span>
           ))}
         </h2>
-        <p className="ceremony-rise mt-3 text-dim">
+        <p className="ceremony-rise ceremony-line">
           {saved.via === "agent"
             ? "Your agent cast it for you"
             : "Your votes are in"}
         </p>
-        <ol className="ceremony-picks mt-6">
-          {CATEGORIES.map((category, index) => (
-            <li
-              key={category.id}
-              className="ceremony-rise"
-              style={{ "--n": index + 1 } as React.CSSProperties}
-            >
-              <span className="sr-only">{category.title}: </span>
-              {category.nominees.find((n) => n.id === saved.picks[category.id])?.name}
-            </li>
-          ))}
-        </ol>
+
+        {/* The card from the envelope: the six picks, engraved in a gold frame. */}
+        <div className="ceremony-card ceremony-rise" style={{ "--n": 1 } as React.CSSProperties}>
+          <i className="ceremony-gem" data-edge="top" aria-hidden />
+          <ol className="ceremony-picks">
+            {CATEGORIES.map((category, index) => (
+              <li
+                key={category.id}
+                className="ceremony-rise"
+                style={{ "--n": index + 2 } as React.CSSProperties}
+              >
+                <span className="sr-only">{category.title}: </span>
+                {category.nominees.find((n) => n.id === saved.picks[category.id])?.name}
+              </li>
+            ))}
+          </ol>
+          <i className="ceremony-gem" data-edge="bottom" aria-hidden />
+        </div>
+
         <button
           ref={edit}
           type="button"
           onClick={onEdit}
-          className="cast chamfer title ceremony-rise mt-7 min-h-14 w-full text-2xl"
-          style={{ "--n": CATEGORIES.length + 2 } as React.CSSProperties}
+          className="ceremony-edit ceremony-rise title"
+          style={{ "--n": CATEGORIES.length + 3 } as React.CSSProperties}
         >
-          Edit my ballot
+          <span>Edit my ballot</span>
         </button>
       </div>
     </div>
