@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { CATEGORIES, type Picks } from "@/lib/categories";
+import { CATEGORIES, type CategoryId, type Picks } from "@/lib/categories";
 import { Trophy3D } from "./trophy-3d";
 
 type Saved = { picks: Picks; via: "human" | "agent" };
@@ -30,7 +30,8 @@ export function Ceremony({
   still = false,
 }: {
   saved: Saved;
-  onEdit: () => void;
+  /** Back to the form: at the given category, or at the first one. */
+  onEdit: (category?: CategoryId) => void;
   /** A past voter came back: show the screen as it ends, with no entrance. */
   still?: boolean;
 }) {
@@ -106,8 +107,21 @@ export function Ceremony({
                 className="ceremony-rise"
                 style={{ "--n": index + 2 } as React.CSSProperties}
               >
-                <span className="sr-only">{category.title}: </span>
-                {category.nominees.find((n) => n.id === saved.picks[category.id])?.name}
+                <span className="ceremony-pick">
+                  <span className="sr-only">{category.title}: </span>
+                  {category.nominees.find((n) => n.id === saved.picks[category.id])?.name}
+                </span>
+                <button
+                  type="button"
+                  className="ceremony-change"
+                  aria-label={`Change ${category.title}`}
+                  onClick={() => onEdit(category.id)}
+                >
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden>
+                    <path d="M10.6 2.6 13.4 5.4 5.6 13.2 2.4 13.6 2.8 10.4z" />
+                    <path d="M9 4.2 11.8 7" />
+                  </svg>
+                </button>
               </li>
             ))}
           </ol>
@@ -117,7 +131,7 @@ export function Ceremony({
         <button
           ref={edit}
           type="button"
-          onClick={onEdit}
+          onClick={() => onEdit()}
           className="ceremony-edit ceremony-rise title"
           style={{ "--n": CATEGORIES.length + 3 } as React.CSSProperties}
         >

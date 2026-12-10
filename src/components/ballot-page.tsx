@@ -290,12 +290,12 @@ function Ballot({ ballot }: { ballot: BallotState }) {
   }, []);
   const compact = cast && !atEnd && !pending && !error;
 
-  /** Back to the form, at the first category, with every pick still selected. */
-  const editBallot = useCallback(() => {
+  /** Back to the form, at one category (the first by default), with every pick still selected. */
+  const editBallot = useCallback((category: CategoryId = CATEGORIES[0].id) => {
     setCeremony(false);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document
-      .getElementById(`${CATEGORIES[0].id}-title`)
+      .getElementById(`${category}-title`)
       ?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   }, []);
 
