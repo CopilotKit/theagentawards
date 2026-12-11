@@ -730,10 +730,15 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
   display: none;
 }
 
-/* Messages fade out under the header: a line of text is never cut in half by its rule. */
+/* Messages fade out as they scroll up to the header: a line of text is never
+   cut in half. The fade is shorter than the gap that a pinned message keeps
+   from the top, so it never touches the message just sent. */
 [data-copilot-sidebar] [data-sidebar-chat] {
-  -webkit-mask: linear-gradient(to bottom, transparent 0, #000 0.875rem);
-  mask: linear-gradient(to bottom, transparent 0, #000 0.875rem);
+  padding-top: 0.75rem;
+}
+[data-copilot-sidebar] div:has(> [data-pin-to-send-spacer]) {
+  -webkit-mask: linear-gradient(to bottom, transparent 0, #000 0.625rem);
+  mask: linear-gradient(to bottom, transparent 0, #000 0.625rem);
 }
 
 /* The one line for a reply's work: "Working 4s", then "Worked for 9s". */
