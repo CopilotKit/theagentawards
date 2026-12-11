@@ -423,7 +423,9 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
 
 /* The presenter's question: a cut-cornered plate on the right. */
 [data-testid="copilot-user-message"] {
-  padding-top: 2rem;
+  /* Air on both sides: after the reply above, and before the reply below. */
+  padding-top: 2.75rem;
+  padding-bottom: 1rem;
   animation: analyst-ask 560ms var(--ease-out) backwards;
 }
 [data-testid="copilot-user-message"] > div:not([data-testid]) {
@@ -453,7 +455,7 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
   line-height: 1.55;
 }
 [data-copilot-sidebar] [data-work-text="reply"]:has(p, li, pre, h1, h2, h3, h4, table, blockquote) {
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
   animation: analyst-say 640ms var(--ease-out) backwards;
 }
 /* Copy, rate and edit are for a desk, not a projector. */
