@@ -12,7 +12,7 @@ to Railway.
 
 `/admin` is the presenter's console: the big screen with the QR code, and an
 analyst agent in a chat panel that starts closed. The agent draws its answers
-into two named places on the page (`stage` and `wing`) from the
+into a named place on the page (`stage`) from the
 component catalog in `src/components/stage-catalog.tsx`: 3D charts, envelopes
 that open on a click, and statistics about the voters. Sign in with a `copilotkit.ai` Google
 account; the server needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Only the signed-in admin can run the agent or read the results; the ballot stays open.

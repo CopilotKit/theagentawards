@@ -179,20 +179,6 @@ function Stat({
   );
 }
 
-function HotTake({
-  headline,
-  body,
-}: GenerativeUIComponentProps<typeof awardsUI, "HotTake">) {
-  return (
-    <article data-piece className="hot-take chamfer bg-gold p-0.5" style={{ "--c": "18px" } as React.CSSProperties}>
-      <div className="chamfer h-full bg-black p-7" style={{ "--c": "17px" } as React.CSSProperties}>
-        <p className="title text-5xl">{headline}</p>
-        <p className="mt-4 text-xl text-dim">{body}</p>
-      </div>
-    </article>
-  );
-}
-
 /** Pieces of gold and white that fly out when an envelope opens. */
 const CONFETTI = Array.from({ length: 30 }, (_, index) => {
   const angle = (index / 30) * Math.PI * 2 + (index % 3) * 0.2;
@@ -212,6 +198,7 @@ function WinnerEnvelope({
   winner,
   votes,
   total,
+  note,
 }: GenerativeUIComponentProps<typeof awardsUI, "WinnerEnvelope">) {
   const [open, setOpen] = useState(false);
   const art = findNominee(winner)?.art;
@@ -250,6 +237,7 @@ function WinnerEnvelope({
               <span className="envelope-votes">
                 {votes} of {total} votes
               </span>
+              {note ? <span className="envelope-note">{note}</span> : null}
             </>
           ) : null}
         </Envelope3D>
@@ -404,12 +392,6 @@ export const awardsUI = createGenerativeUI({
         caption: z.string().optional(),
       }),
     },
-    HotTake: {
-      component: HotTake,
-      description:
-        "One playful observation that the numbers support, such as which agent's fans disagree with everyone else.",
-      props: z.object({ headline: z.string(), body: z.string() }),
-    },
     WinnerEnvelope: {
       component: WinnerEnvelope,
       description:
@@ -419,6 +401,12 @@ export const awardsUI = createGenerativeUI({
         winner: z.string().describe("The nominee with the most votes"),
         votes: z.number().int().nonnegative(),
         total: z.number().int().nonnegative(),
+        note: z
+          .string()
+          .optional()
+          .describe(
+            "One line of commentary for the card, read after the reveal: a playful remark that the numbers support, such as the margin or a tie. At most 12 words, with no name of a nominee.",
+          ),
       }),
     },
     Podium3D: {

@@ -7,12 +7,12 @@ const W = 3.2;
 const H = 2;
 const T = 0.1; // How thick the envelope is.
 const CARD_W = 2.9;
-const CARD_H = 1.8;
-const RISE = 1.7; // How far the card comes up out of the envelope.
+const CARD_H = 2.1;
+const RISE = 1.95; // How far the card comes up out of the envelope.
 // What the camera holds in view: the envelope, and the space above it for the card.
 const VIEW_W = 3.9;
-const VIEW_H = 3.85;
-const CENTER_Y = 0.775;
+const VIEW_H = 4.25;
+const CENTER_Y = 0.975;
 const FOV = 30;
 
 /** The box the scene is drawn in has this shape. */

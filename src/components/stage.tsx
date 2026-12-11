@@ -142,15 +142,6 @@ function Screen() {
             fallback={<Lobby />}
           />
         </main>
-        <aside className="stage-wing">
-          <GenerativeUISurface
-            autoScroll={false}
-            id="wing"
-            ui={awardsUI}
-            components={["Board", "HotTake", "Stat", "Ring3D"]}
-            description="A narrow column beside the stage, for the commentary on the answer: a Board with columns 1 that holds a HotTake, and one or two Stats or a Ring3D."
-          />
-        </aside>
         </div>
       </div>
       <AnalystChat />
