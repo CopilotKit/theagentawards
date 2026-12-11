@@ -108,8 +108,8 @@ export function Envelope3D({ open, children }: { open: boolean; children: ReactN
       const gold = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 1, roughness: 0.26 });
       const paper = new THREE.MeshStandardMaterial({ color: 0x161616, metalness: 0.35, roughness: 0.62, envMapIntensity: 0.5 });
       const coal = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, metalness: 0.35, roughness: 0.7, envMapIntensity: 0.5 });
-      // The card is a duller gold than the trim: it faces the light, and black words must read on it.
-      const plate = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.9, roughness: 0.45, envMapIntensity: 0.6 });
+      // The card is the page's own gold, unlit: under the lights it washes out to cream, and black words must read on it.
+      const plate = new THREE.MeshBasicMaterial({ color: 0xd4af37, toneMapped: false });
       const mark = new THREE.CanvasTexture(sealMark());
       mark.colorSpace = THREE.SRGBColorSpace;
       const ink = new THREE.MeshBasicMaterial({ map: mark, transparent: true });
