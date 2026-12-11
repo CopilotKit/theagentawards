@@ -756,29 +756,36 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
   cursor: pointer;
   transition: color 200ms;
 }
-/* At work, a band of light crosses the words, as on polished gold. */
+/* At work, a soft light passes over the word now and then, and the seconds count beside it. */
 .analyst-work[data-state="working"] {
   cursor: default;
+}
+.analyst-work-word {
   background: linear-gradient(
-      100deg,
-      var(--color-gold-deep) 0%,
-      var(--color-gold-deep) 38%,
-      #fff3c4 50%,
-      var(--color-gold-deep) 62%,
-      var(--color-gold-deep) 100%
+      90deg,
+      var(--color-dim) 0%,
+      var(--color-dim) 42%,
+      var(--color-white) 50%,
+      var(--color-dim) 58%,
+      var(--color-dim) 100%
     )
-    0 0 / 250% 100%;
+    100% 0 / 400% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: analyst-shimmer 1800ms linear infinite;
+  animation: analyst-shimmer 2600ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.analyst-work-time {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
 }
 @keyframes analyst-shimmer {
-  from {
+  0% {
     background-position: 100% 0;
   }
-  to {
-    background-position: -66% 0;
+  65%,
+  100% {
+    background-position: 0 0;
   }
 }
 .analyst-work::after {
@@ -807,9 +814,9 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
   outline-offset: 4px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .analyst-work[data-state="working"] {
+  .analyst-work-word {
     background: none;
-    color: var(--color-gold);
+    color: var(--color-dim);
     animation: none;
   }
 }

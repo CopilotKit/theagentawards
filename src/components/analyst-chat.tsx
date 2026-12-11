@@ -121,7 +121,14 @@ function WorkSummary({
       disabled={working}
       onClick={onClick}
     >
-      {working ? `Working ${seconds(spent)}` : `Worked for ${seconds(spent)}`}
+      {working ? (
+        <>
+          <span className="analyst-work-word">Working</span>
+          <span className="analyst-work-time">{seconds(spent)}</span>
+        </>
+      ) : (
+        `Worked for ${seconds(spent)}`
+      )}
     </button>
   );
 }

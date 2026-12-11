@@ -184,6 +184,9 @@ export function Envelope3D({ open, children }: { open: boolean; children: ReactN
       let visible = true;
       let hovered = false;
       let lift = 0;
+      // Where the pointer is over the envelope, -1 to 1 each way, and the eased copy that the model follows.
+      const pointer = { x: 0, y: 0 };
+      const lean = { x: 0, y: 0 };
       let request = 0;
       const phase = Math.random() * 6000; // So a row of envelopes does not sway as one.
 
@@ -193,12 +196,19 @@ export function Envelope3D({ open, children }: { open: boolean; children: ReactN
         const rise = easeOut((since - 0.42) / 1.4);
         hinge.rotation.x = -flap * (Math.PI + 0.12);
         card.position.y = rise * RISE;
-        lift += ((hovered && since < 0 ? 1 : 0) - lift) * 0.12;
-        pivot.scale.setScalar(1 + lift * 0.035);
+        lift += ((hovered ? 1 : 0) - lift) * 0.12;
+        pivot.scale.setScalar(1 + lift * (since < 0 ? 0.035 : 0));
         // It sways. Open, it turns to face the audience, so the card reads.
         const sway = still.matches ? 0 : Math.sin((now + phase) / 2600);
-        const turn = sway * mix(0.3, 0.07, rise);
-        const tilt = mix(-0.16, -0.04, rise) + (still.matches ? 0 : Math.sin((now + phase) / 3400) * 0.02);
+        // Under the pointer it stops swaying and leans: the corner that is pointed at tips away.
+        lean.x += ((hovered ? pointer.x : 0) - lean.x) * 0.09;
+        lean.y += ((hovered ? pointer.y : 0) - lean.y) * 0.09;
+        const reach = mix(1, 0.45, rise); // Open, it leans less, so the card stays easy to read.
+        const turn = sway * mix(0.3, 0.07, rise) * (1 - lift * 0.8) + lean.x * 0.34 * reach;
+        const tilt =
+          mix(-0.16, -0.04, rise) +
+          (still.matches ? 0 : Math.sin((now + phase) / 3400) * 0.02) -
+          lean.y * 0.26 * reach;
         pivot.rotation.set(tilt, turn, 0);
         renderer.render(scene, camera);
 
@@ -247,8 +257,18 @@ export function Envelope3D({ open, children }: { open: boolean; children: ReactN
       const onLeave = () => {
         hovered = false;
       };
+      const onMove = (event: PointerEvent) => {
+        if (still.matches) return;
+        const box = element.getBoundingClientRect();
+        // Measured from the envelope's own centre, which sits low in the box.
+        const middle = box.top + box.height * (0.5 + CENTER_Y / VIEW_H);
+        pointer.x = Math.max(-1, Math.min(1, (event.clientX - (box.left + box.width / 2)) / (box.width * 0.42)));
+        pointer.y = Math.max(-1, Math.min(1, (middle - event.clientY) / (box.height * 0.28)));
+        hovered = true;
+      };
       host.addEventListener("pointerenter", onEnter);
       host.addEventListener("pointerleave", onLeave);
+      host.addEventListener("pointermove", onMove);
       const sight = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         run();
@@ -267,6 +287,7 @@ export function Envelope3D({ open, children }: { open: boolean; children: ReactN
         document.removeEventListener("visibilitychange", run);
         host.removeEventListener("pointerenter", onEnter);
         host.removeEventListener("pointerleave", onLeave);
+        host.removeEventListener("pointermove", onMove);
         for (const thing of made) thing.dispose();
         renderer.dispose();
         canvas.remove();

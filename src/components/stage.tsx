@@ -42,11 +42,13 @@ function AnalystTools() {
   useFrontendTool({
     name: "get_voter_stats",
     description:
-      "Read who voted and how, with no picks: total ballots; castBy (by hand or an agent); devices (phone, tablet, desktop); systems; browsers; places (from time zones); languages; changedTheirMind (voters who changed a pick); secondsToVote (fastest, median, slowest); and pace, the ballots in each of twelve slices of time. Lists are rows of name and votes, most common first. described is how many ballots carry device facts: older ballots do not.",
+      "Read how the votes were cast, with no picks and nothing about any one voter: total ballots; castBy (by hand or an agent); devices (phone, tablet, desktop); changedTheirMind (ballots with a changed pick); secondsToVote (fastest, median, slowest); and pace, the ballots in each of twelve slices of time. Lists are rows of name and votes, most common first. described is how many ballots carry device facts: older ballots do not.",
     parameters: z.object({}),
     handler: async () => {
       const response = await fetch("/api/voters");
-      const stats = await response.json();
+      // Where people are, and what software they use, stays off the stage.
+      const { places, languages, systems, browsers, ...stats } = await response.json();
+      void [places, languages, systems, browsers];
       // Clock times in the presenter's time zone, ready to use as labels.
       const pace = (stats.pace ?? []).map((slice: { at: string; votes: number }) => ({
         label: new Date(slice.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
@@ -60,13 +62,13 @@ function AnalystTools() {
     available: "always",
     suggestions: [
       { title: "The standings", message: "Show me the standings in every category." },
-      { title: "Open the envelope", message: "Open the envelope for Agent of the Year." },
       {
         title: "Humans vs agents",
         message: "For Agent of the Year, how did the agents vote, compared with the humans? Show it in 3D.",
       },
-      { title: "Who voted", message: "Who voted? Show me the voters." },
+      { title: "How we voted", message: "How did we vote? By hand or by agent, on what, and how fast?" },
       { title: "Every winner", message: "Bring out an envelope for every category." },
+      { title: "Open the envelope", message: "Open the envelope for Agent of the Year." },
     ],
   });
 

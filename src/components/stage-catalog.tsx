@@ -55,40 +55,51 @@ function Board({
   );
 }
 
+/**
+ * One category's standings, with the suspense kept: the top two are named as
+ * finalists, in alphabetical order and without their votes. The rest are
+ * ranked. Which finalist won is for the envelope.
+ */
 function Leaderboard({
   title,
   rows: given = [],
 }: GenerativeUIComponentProps<typeof awardsUI, "Leaderboard">) {
-  const rows = rowsOf(given);
-  const max = Math.max(1, ...rows.map((row) => row.votes));
+  const rows = rowsOf(given)
+    .slice()
+    .sort((a, b) => b.votes - a.votes);
+  const finalists = rows.length > 2 ? rows.slice(0, 2).sort((a, b) => a.name.localeCompare(b.name)) : [];
+  const rest = rows.slice(finalists.length);
+  const max = Math.max(1, ...rest.map((row) => row.votes));
   return (
     <article data-piece>
       <h3 className="title text-4xl text-gold">{title}</h3>
       <ol className="mt-5 grid gap-3">
-        {rows.map((row, index) => {
-          // Only a nominee with votes can lead.
-          const leads = index === 0 && row.votes > 0;
-          return (
-            <li
-              key={row.name}
-              className={`flex items-center gap-4 ${leads ? "text-gold" : ""}`}
-            >
-              <Badge name={row.name} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="truncate text-xl font-semibold">{row.name}</span>
-                  <span className="title text-3xl tabular-nums">{row.votes}</span>
-                </div>
-                <div className="mt-1 h-1.5 bg-line">
-                  <div
-                    className="bar h-full bg-current"
-                    style={{ transform: `scaleX(${row.votes / max})` }}
-                  />
-                </div>
+        {finalists.map((row) => (
+          <li key={row.name} className="flex items-center gap-4 text-gold">
+            <Badge name={row.name} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="truncate text-xl font-semibold">{row.name}</span>
+                <span className="title text-2xl">Finalist</span>
               </div>
-            </li>
-          );
-        })}
+              <div className="mt-1 h-1.5 bg-current" />
+            </div>
+          </li>
+        ))}
+        {rest.map((row) => (
+          <li key={row.name} className="flex items-center gap-4">
+            <Badge name={row.name} />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="truncate text-xl font-semibold">{row.name}</span>
+                <span className="title text-3xl tabular-nums">{row.votes}</span>
+              </div>
+              <div className="mt-1 h-1.5 bg-line">
+                <div className="bar h-full bg-current" style={{ transform: `scaleX(${row.votes / max})` }} />
+              </div>
+            </div>
+          </li>
+        ))}
       </ol>
     </article>
   );
@@ -366,7 +377,7 @@ export const awardsUI = createGenerativeUI({
     Leaderboard: {
       component: Leaderboard,
       description:
-        "Ranked bars of votes per nominee in one category. Copy the rows of that category from get_results, in the order given, and use the category's title as the title.",
+        "One category's standings. Copy every row of that category from get_results, in the order given, and use the category's title as the title. It keeps the suspense by itself: it names the top two as finalists without their votes, and ranks the rest.",
       props: z.object({ title: z.string(), rows: z.array(Row) }),
     },
     Breakdown: {
