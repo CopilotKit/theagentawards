@@ -751,13 +751,30 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
   cursor: pointer;
   transition: color 200ms;
 }
+/* At work, a band of light crosses the words, as on polished gold. */
 .analyst-work[data-state="working"] {
   cursor: default;
-  animation: analyst-think 1400ms ease-in-out infinite;
+  background: linear-gradient(
+      100deg,
+      var(--color-gold-deep) 0%,
+      var(--color-gold-deep) 38%,
+      #fff3c4 50%,
+      var(--color-gold-deep) 62%,
+      var(--color-gold-deep) 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: analyst-shimmer 1800ms linear infinite;
 }
-.analyst-work-count {
-  font-size: 0.8125rem;
-  opacity: 0.7;
+@keyframes analyst-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -66% 0;
+  }
 }
 .analyst-work::after {
   content: "";
@@ -785,8 +802,10 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
   outline-offset: 4px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .analyst-work {
-    animation: none !important;
+  .analyst-work[data-state="working"] {
+    background: none;
+    color: var(--color-gold);
+    animation: none;
   }
 }
 

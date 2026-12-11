@@ -91,7 +91,6 @@ const seconds = (ms: number) => `${Math.max(1, Math.round(ms / 1000))}s`;
 function WorkSummary({
   isWorking,
   isOpen,
-  calls,
   elapsedMs,
   workingSince,
   onClick,
@@ -123,11 +122,6 @@ function WorkSummary({
       onClick={onClick}
     >
       {working ? `Working ${seconds(spent)}` : `Worked for ${seconds(spent)}`}
-      {!working && (
-        <span className="analyst-work-count">
-          {calls.length} {calls.length === 1 ? "tool" : "tools"}
-        </span>
-      )}
     </button>
   );
 }
