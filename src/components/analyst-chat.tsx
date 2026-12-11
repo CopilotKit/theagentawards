@@ -52,11 +52,10 @@ function renderHeader({ title, closeButton }: HeaderParts) {
 
 const header = { children: renderHeader };
 
-/** The empty chat: one line, the cues to ask, and the box to type in. */
+/** The empty chat: the cues to ask, and the box to type in. */
 function Welcome({ input, suggestionView }: ComponentProps<typeof CopilotSidebarView.WelcomeScreen>) {
   return (
     <div className="analyst-welcome">
-      <p className="analyst-welcome-line">{WELCOME}</p>
       <div className="analyst-cues">{suggestionView}</div>
       <div className="analyst-welcome-input">{input}</div>
     </div>

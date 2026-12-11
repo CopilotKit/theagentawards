@@ -256,18 +256,10 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
   display: flex;
   height: 100%;
   flex-direction: column;
-  padding-top: 2.25rem;
-}
-.analyst-welcome-line {
-  margin-inline: 1.75rem;
-  color: var(--color-dim);
-  font-size: 1.375rem;
-  line-height: 1.35;
-  text-align: center;
-  text-wrap: balance;
+  padding-top: 1.5rem;
 }
 .analyst-cues {
-  margin: 2rem 1.75rem 0;
+  margin: 0 1.75rem;
   min-height: 0;
   overflow-y: auto;
 }
@@ -649,9 +641,6 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
 }
 .analyst-rule::after {
   transform-origin: left;
-}
-[data-copilot-sidebar][aria-hidden="false"] .analyst-welcome-line {
-  animation: analyst-rise 700ms var(--ease-out) 420ms backwards;
 }
 [data-copilot-sidebar][aria-hidden="false"] [data-slot="suggestion-pill"] {
   animation: analyst-rise 640ms var(--ease-out) calc(500ms + var(--n, 0) * 60ms) backwards;
