@@ -67,7 +67,7 @@ function AnalystTools() {
         message: "For Agent of the Year, how did the agents vote, compared with the humans? Show it in 3D.",
       },
       { title: "How we voted", message: "How did we vote? By hand or by agent, on what, and how fast?" },
-      { title: "Every winner", message: "Bring out an envelope for every category." },
+      { title: "Every winner", message: "Bring out an envelope for every category except Agent of the Year." },
       { title: "Open the envelope", message: "Open the envelope for Agent of the Year." },
     ],
   });
