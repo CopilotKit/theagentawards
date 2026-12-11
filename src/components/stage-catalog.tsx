@@ -6,7 +6,8 @@ import {
   createGenerativeUI,
   type GenerativeUIComponentProps,
 } from "@copilotkit/react-core/v2/generative-ui";
-import { NomineeArt, Trophy } from "@/components/art";
+import { NomineeArt } from "@/components/art";
+import { Envelope3D, ENVELOPE_ASPECT } from "./envelope-3d";
 import { Chart3D, bars, matrix, ring } from "@/components/chart-3d";
 import { findNominee } from "@/lib/categories";
 
@@ -209,6 +210,7 @@ function WinnerEnvelope({
       <button
         type="button"
         className="envelope"
+        style={{ aspectRatio: ENVELOPE_ASPECT }}
         aria-expanded={open}
         aria-label={open ? `${category}: the winner is ${winner}` : `Open the envelope for ${category}`}
         onClick={() => setOpen(true)}
@@ -223,8 +225,7 @@ function WinnerEnvelope({
             </span>
           </>
         ) : null}
-        <span className="envelope-back" />
-        <span className="envelope-letter">
+        <Envelope3D open={open}>
           {/* The winner is not in the page until the envelope opens. */}
           {open ? (
             <>
@@ -240,15 +241,7 @@ function WinnerEnvelope({
               </span>
             </>
           ) : null}
-        </span>
-        <svg className="envelope-pocket" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden>
-          <path d="M0 0 50 34 100 0V62.5H0Z" />
-          <path d="M0 62.5 37 25.200M100 62.5 63 25.200" />
-        </svg>
-        <svg className="envelope-flap" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden>
-          <path d="M0 0H100L50 36Z" />
-        </svg>
-        <Trophy className="envelope-seal" />
+        </Envelope3D>
       </button>
     </div>
   );
@@ -357,22 +350,6 @@ function Ring3D({
   );
 }
 
-function Ticker({ items = [] }: GenerativeUIComponentProps<typeof awardsUI, "Ticker">) {
-  return (
-    <ul data-piece className="ticker">
-      {items
-        .filter((item) => item?.label && item.value)
-        .slice(0, 4)
-        .map((item) => (
-        <li key={item.label}>
-          <span className="title ticker-value">{item.value}</span>
-          <span className="ticker-label">{item.label}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export const awardsUI = createGenerativeUI({
   id: "goty-ballot/awards@2",
   components: {
@@ -419,7 +396,7 @@ export const awardsUI = createGenerativeUI({
     HotTake: {
       component: HotTake,
       description:
-        "One playful observation that the numbers support, such as which agent's fans disagree with the room.",
+        "One playful observation that the numbers support, such as which agent's fans disagree with everyone else.",
       props: z.object({ headline: z.string(), body: z.string() }),
     },
     WinnerEnvelope: {
@@ -470,14 +447,6 @@ export const awardsUI = createGenerativeUI({
       props: z.object({
         title: z.string(),
         points: z.array(z.object({ label: z.string(), votes: z.number().int().nonnegative() })),
-      }),
-    },
-    Ticker: {
-      component: Ticker,
-      description:
-        "A strip of two to four headline facts. Each value is one number or one name, at most 14 characters, never two facts joined together. Each label is one to three words. The only component of the marquee.",
-      props: z.object({
-        items: z.array(z.object({ label: z.string(), value: z.string() })),
       }),
     },
   },

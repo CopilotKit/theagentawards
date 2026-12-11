@@ -47,7 +47,7 @@ function AnalystTools() {
     handler: async () => {
       const response = await fetch("/api/voters");
       const stats = await response.json();
-      // Clock times in the room's own time zone, ready to use as labels.
+      // Clock times in the presenter's time zone, ready to use as labels.
       const pace = (stats.pace ?? []).map((slice: { at: string; votes: number }) => ({
         label: new Date(slice.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
         votes: slice.votes,
@@ -65,7 +65,7 @@ function AnalystTools() {
         title: "Humans vs agents",
         message: "For Agent of the Year, how did the agents vote, compared with the humans? Show it in 3D.",
       },
-      { title: "Who voted", message: "Who is in this room? Show me the voters." },
+      { title: "Who voted", message: "Who voted? Show me the voters." },
       { title: "Every winner", message: "Bring out an envelope for every category." },
     ],
   });
@@ -73,69 +73,30 @@ function AnalystTools() {
   return null;
 }
 
-function useLiveTotal() {
-  const [total, setTotal] = useState<number | null>(null);
-  useEffect(() => {
-    let stopped = false;
-    const load = () =>
-      fetch("/api/results")
-        .then((r) => r.json())
-        .then((results: { total: number }) => {
-          if (!stopped) setTotal(results.total);
-        })
-        .catch(() => {});
-    load();
-    const timer = setInterval(load, 2000);
-    return () => {
-      stopped = true;
-      clearInterval(timer);
-    };
-  }, []);
-  return total;
-}
-
-/** What the stage shows until the analyst renders: how to vote, and how many have. */
-function Lobby({ total }: { total: number | null }) {
+/** What the stage shows until the analyst renders: the name, and one last chance to vote. */
+function Lobby() {
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(window.location.origin), []);
 
   return (
     <div className="lobby">
-      <div>
-        <Trophy3D className="lobby-trophy" />
-        <h1 className="title lobby-title">
-          The Agent Awards
-        </h1>
-        <p className="mt-5 text-2xl text-dim">
-          Six categories. Scan to vote, or send your agent.
-        </p>
-        <p aria-live="polite" className="mt-12 flex items-baseline gap-4">
-          <span className="title text-[6rem] leading-none text-gold tabular-nums">
-            {total ?? 0}
-          </span>
-          <span className="text-2xl">
-            {total === 1 ? "ballot cast" : "ballots cast"}
-          </span>
-        </p>
+      <Trophy3D className="lobby-trophy" />
+      <h1 className="title lobby-title">The Agent Awards</h1>
+      <p className="lobby-line">Ready to find out the results?</p>
+      <div className="lobby-qr">
+        {origin ? (
+          <QRCodeSVG value={origin} size={320} marginSize={3} bgColor="#ffffff" fgColor="#000000" />
+        ) : (
+          <svg viewBox="0 0 1 1" />
+        )}
       </div>
-      <div>
-        <div className="lobby-qr chamfer bg-white p-[6%]" style={{ "--c": "20px" } as React.CSSProperties}>
-          {origin ? (
-            <QRCodeSVG value={origin} size={320} bgColor="#ffffff" fgColor="#000000" />
-          ) : (
-            <svg viewBox="0 0 1 1" />
-          )}
-        </div>
-        <p className="mt-4 text-center text-2xl font-semibold">
-          {origin.replace(/^https?:\/\//, "")}
-        </p>
-      </div>
+      <p className="lobby-vote">Vote last second</p>
+      <p className="lobby-url">{origin.replace(/^https?:\/\//, "")}</p>
     </div>
   );
 }
 
 function Screen() {
-  const total = useLiveTotal();
   // A new answer starts at its top: when the stage's root piece is replaced, scroll back up.
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -157,15 +118,6 @@ function Screen() {
   }, []);
   return (
     <div className="stage">
-      <header className="stage-marquee">
-        <GenerativeUISurface
-            autoScroll={false}
-          id="marquee"
-          ui={awardsUI}
-          components={["Ticker"]}
-          description="A thin strip across the top of the big screen. One Ticker with the two to five headline numbers behind the answer on the stage."
-        />
-      </header>
       <div className="stage-body" ref={body}>
         <div className="stage-cols">
         <main className="stage-main">
@@ -185,7 +137,7 @@ function Screen() {
               "WinnerEnvelope",
             ]}
             description="The big screen that the audience watches. The main answer goes here: a Board root that holds charts, or envelopes."
-            fallback={<Lobby total={total} />}
+            fallback={<Lobby />}
           />
         </main>
         <aside className="stage-wing">

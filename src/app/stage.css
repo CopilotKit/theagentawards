@@ -1,15 +1,11 @@
 /* The presenter's stage at /admin: the layout, the 3D charts and the envelope. */
 
-/* Three places the analyst can render into. The marquee and the wing take no room until used. */
+/* Two places the analyst can render into. The wing takes no space until used. */
 .stage {
   display: flex;
   flex-direction: column;
   height: 100vh;
   overflow: hidden;
-}
-.stage-marquee {
-  border-bottom: 1px solid var(--color-line);
-  padding: 1.25rem 3rem;
 }
 /* The body scrolls as one. It is a container: the layout answers to the room left beside the chat, not to the window. */
 .stage-body {
@@ -34,7 +30,6 @@
   border-top: 1px solid var(--color-line);
   padding: 2.5rem 3rem 3rem;
 }
-.stage-marquee:not(:has([data-piece])),
 .stage-wing:not(:has([data-piece])) {
   display: none;
 }
@@ -146,60 +141,47 @@
   color: var(--color-gold);
 }
 
-/* The lobby: how to vote on the left, the code to scan on the right, at any width. */
+/* The lobby: one centred column. The name, the question, and the code to scan. */
 .lobby {
-  display: grid;
-  min-height: calc(100vh - 6rem);
+  display: flex;
+  min-height: calc(100vh - 10rem);
+  flex-direction: column;
   align-items: center;
-  gap: clamp(2rem, 5cqw, 3.5rem);
-  grid-template-columns: minmax(0, 1fr) auto;
+  justify-content: center;
+  text-align: center;
 }
 .lobby-trophy {
-  width: clamp(11rem, 30cqw, 24rem);
+  width: clamp(9rem, 22cqw, 15rem);
 }
 .lobby-title {
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   font-size: clamp(2.75rem, 8cqw, 6rem);
+}
+.lobby-line {
+  margin-top: 0.75rem;
+  color: var(--color-dim);
+  font-size: clamp(1.25rem, 2.6cqw, 1.75rem);
+}
+/* The code is a plain white square with its own quiet border: nothing clips it. */
+.lobby-qr {
+  flex: none;
+  margin-top: 2.5rem;
+  background: #fff;
 }
 .lobby-qr svg {
   display: block;
-  width: clamp(10rem, 30cqw, 20rem);
+  width: clamp(10rem, 24cqw, 15rem);
   height: auto;
 }
-
-/* The marquee: one line, always. Long values give way before the line breaks. */
-.stage-marquee {
-  container-type: inline-size;
-}
-.ticker {
-  display: flex;
-  min-width: 0;
-}
-.ticker li {
-  display: flex;
-  min-width: 0;
-  flex: 0 1 auto;
-  align-items: baseline;
-  gap: 0.625rem;
-  white-space: nowrap;
-}
-.ticker li + li {
-  margin-left: clamp(1rem, 2.5cqw, 2.5rem);
-  border-left: 1px solid var(--color-line);
-  padding-left: clamp(1rem, 2.5cqw, 2.5rem);
-}
-.ticker-value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: clamp(1.75rem, 3.4cqw, 3rem);
-  line-height: 1.1;
-  color: var(--color-gold);
-  font-variant-numeric: tabular-nums;
-}
-.ticker-label {
-  flex: none;
-  font-size: clamp(0.875rem, 1.3cqw, 1.125rem);
+.lobby-vote {
+  margin-top: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 600;
+}
+.lobby-url {
+  margin-top: 0.25rem;
+  color: var(--color-dim);
+  font-size: 1.125rem;
 }
 
 /* Words that float over a 3D chart. The chart moves each one every frame. */
@@ -252,24 +234,28 @@
 }
 
 /*
- * The envelope. Closed: a dark envelope with a gold seal. Clicked: the flap
- * lifts, the seal goes, and the winner's gold card rises out over rays and
- * confetti.
+ * The envelope. It is a 3D model (envelope-3d.tsx): a dark envelope with gold
+ * seams and a gold seal. Clicked: the flap swings back and the winner's gold
+ * card rises out, over rays and confetti. The space above the closed envelope
+ * is where the card will stand; until then the category's name is there.
  */
 .envelope-scene {
   container-type: inline-size;
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: 1.25rem;
-}
-/* Alone on the stage, an envelope takes the full row. */
-.envelope-scene:only-child {
-  padding-block: 1.5rem;
 }
 .envelope-category {
+  position: absolute;
+  z-index: 2;
+  top: 21%;
+  left: 50%;
+  width: min(34rem, 88cqw);
+  translate: -50% -50%;
   text-align: center;
-  font-size: clamp(1.75rem, 7cqw, 3.75rem);
+  font-size: clamp(1.5rem, 8.5cqw, 3.75rem);
   text-wrap: balance;
+  pointer-events: none;
   transition:
     opacity 300ms linear,
     transform 500ms var(--ease-out);
@@ -279,80 +265,54 @@
   opacity: 0;
   transform: translateY(-0.75rem);
 }
-.envelope-for {
-  font-size: calc(var(--w) * 0.032);
-  font-weight: 700;
-}
 .envelope {
-  --w: min(36rem, 92cqw);
+  /* The envelope's width on screen. The model sets it once it has measured. */
+  --w: 80cqw;
   position: relative;
-  width: var(--w);
-  aspect-ratio: 16 / 10;
-  /* Room above for the card to rise into. */
-  margin-top: calc(var(--w) * 0.22);
-  perspective: 1000px;
+  width: min(40rem, 100cqw);
 }
 .envelope:focus-visible {
   outline: 2px solid var(--color-white);
-  outline-offset: 8px;
+  outline-offset: 4px;
 }
-.envelope-back,
-.envelope-pocket,
-.envelope-flap {
+[data-open="true"] > .envelope {
+  cursor: default;
+}
+.envelope-3d,
+.envelope-plane {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  display: block;
 }
-.envelope-back {
+.envelope-3d {
   z-index: 1;
-  background: var(--color-coal);
-  box-shadow: inset 0 0 0 1.5px var(--color-gold);
 }
-.envelope-pocket,
-.envelope-flap {
-  overflow: visible;
-  fill: var(--color-raised);
-  stroke: var(--color-gold);
-  stroke-width: 1.5px;
-  stroke-linejoin: round;
-}
-.envelope-pocket path,
-.envelope-flap path {
-  vector-effect: non-scaling-stroke;
-}
-.envelope-pocket {
-  z-index: 3;
-}
-.envelope-flap {
-  z-index: 4;
-  fill: var(--color-coal);
-  transform-origin: top;
-  transition:
-    transform 800ms var(--ease-out),
-    z-index 0s 260ms;
-}
+/* The card's words. The model moves this every frame, to lie on the card's face. */
 .envelope-letter {
   position: absolute;
-  inset: 5% 5% 4%;
-  z-index: 2;
+  left: 50%;
   display: grid;
-  align-content: start;
+  /* Centred in the part of the card that stands clear of the envelope. */
+  align-content: center;
   justify-items: center;
-  gap: calc(var(--w) * 0.022);
-  padding: calc(var(--w) * 0.05) calc(var(--w) * 0.04);
-  background: var(--color-gold);
+  gap: calc(var(--w) * 0.016);
+  padding: calc(var(--w) * 0.02) calc(var(--w) * 0.04) calc(var(--w) * 0.06);
   color: var(--color-black);
-  transition: transform 1300ms var(--ease-out) 420ms;
+  opacity: 0;
+}
+.envelope-for {
+  font-size: calc(var(--w) * 0.034);
+  font-weight: 700;
 }
 .envelope-art {
   display: block;
-  width: calc(var(--w) * 0.13);
-  height: calc(var(--w) * 0.13);
-  --glyph: calc(var(--w) * 0.09);
+  width: calc(var(--w) * 0.12);
+  height: calc(var(--w) * 0.12);
+  --glyph: calc(var(--w) * 0.085);
 }
 .envelope-winner {
-  font-size: calc(var(--w) * 0.105);
+  font-size: calc(var(--w) * 0.1);
+  line-height: 1;
   text-wrap: balance;
 }
 .envelope-votes {
@@ -360,43 +320,20 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.envelope-seal {
-  position: absolute;
-  left: 50%;
-  top: 57.6%;
-  z-index: 5;
-  width: calc(var(--w) * 0.17);
-  padding: calc(var(--w) * 0.03);
-  translate: -50% -50%;
-  border-radius: 50%;
+/* Without WebGL there is no model: the card is a flat gold plate. */
+.envelope[data-failed] .envelope-letter {
+  top: 8%;
+  width: 74%;
+  height: 46%;
+  translate: -50% 0;
   background: var(--color-gold);
-  color: var(--color-black);
-  transition:
-    opacity 240ms linear,
-    scale 420ms var(--ease-out);
-}
-.envelope:hover .envelope-seal {
-  scale: 1.08;
-}
-[data-open="true"] > .envelope {
-  cursor: default;
-}
-[data-open="true"] .envelope-flap {
-  z-index: 1;
-  transform: rotateX(180deg);
-}
-[data-open="true"] .envelope-letter {
-  transform: translateY(-56%);
-}
-[data-open="true"] .envelope-seal {
-  opacity: 0;
-  scale: 1.7;
+  opacity: 1;
 }
 
 .envelope-rays {
   position: absolute;
   left: 50%;
-  top: -10%;
+  top: 27%;
   z-index: 0;
   width: calc(var(--w) * 1.9);
   aspect-ratio: 1;
@@ -422,7 +359,7 @@
 .envelope-confetti {
   position: absolute;
   left: 50%;
-  top: 0;
+  top: 40%;
   z-index: 6;
   pointer-events: none;
 }
@@ -454,9 +391,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .envelope-flap,
-  .envelope-letter,
-  .envelope-seal,
   .envelope-category {
     transition: none;
   }

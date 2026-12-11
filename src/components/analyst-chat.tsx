@@ -1,7 +1,8 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 import {
+  CopilotChatWorkSummary,
   CopilotSidebar,
   CopilotSidebarView,
   type CopilotModalHeaderProps,
@@ -13,7 +14,7 @@ import {
  * the chat's memoised slots keep the same props from one render to the next.
  */
 
-const WELCOME = "Ask about the room's votes";
+const WELCOME = "Ask about the results";
 
 /** The analyst's mark: a gold diamond on a cut-cornered plate, with an echo of the plate. */
 function AnalystMark(props: ComponentProps<"svg">) {
@@ -80,8 +81,59 @@ const labels = {
   chatDisclaimerText: "",
 };
 
+const seconds = (ms: number) => `${Math.max(1, Math.round(ms / 1000))}s`;
+
+/**
+ * The one line for a reply's work: "Working 4s", then "Worked for 9s".
+ * A reply is several short runs with a gap after each tool call. The line
+ * holds "Working" across those gaps, so it does not flip back and forth.
+ */
+function WorkSummary({
+  isWorking,
+  isOpen,
+  calls,
+  elapsedMs,
+  workingSince,
+  onClick,
+}: ComponentProps<typeof CopilotChatWorkSummary>) {
+  const [held, setHeld] = useState(isWorking);
+  useEffect(() => {
+    if (isWorking) return setHeld(true);
+    const release = setTimeout(() => setHeld(false), 1500);
+    return () => clearTimeout(release);
+  }, [isWorking]);
+  const working = isWorking || held;
+
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!working) return;
+    const tick = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(tick);
+  }, [working]);
+
+  const spent = (elapsedMs ?? 0) + (workingSince === undefined ? 0 : Math.max(0, now - workingSince));
+  return (
+    <button
+      type="button"
+      className="analyst-work"
+      data-testid="copilot-work-summary"
+      data-state={working ? "working" : "done"}
+      aria-expanded={!working && isOpen}
+      disabled={working}
+      onClick={onClick}
+    >
+      {working ? `Working ${seconds(spent)}` : `Worked for ${seconds(spent)}`}
+      {!working && (
+        <span className="analyst-work-count">
+          {calls.length} {calls.length === 1 ? "tool" : "tools"}
+        </span>
+      )}
+    </button>
+  );
+}
+
 // One line for all of a reply's work: its thinking and its tool calls fold into "Worked for 9s".
-const messageView = { toolCallDisplay: "turn" as const };
+const messageView = { toolCallDisplay: "turn" as const, workSummary: WorkSummary };
 
 export function AnalystChat() {
   return (
@@ -94,6 +146,7 @@ export function AnalystChat() {
       welcomeScreen={Welcome}
       input={input}
       messageView={messageView}
+      autoScroll="pin-to-send"
     />
   );
 }

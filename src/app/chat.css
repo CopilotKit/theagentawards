@@ -284,25 +284,25 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
   padding: 0;
   gap: 0;
 }
-[data-testid="copilot-scroll-content"] div:has(> [data-testid="copilot-suggestions"]) {
-  margin-top: auto;
-  padding: 2rem 0 0.75rem;
-}
 /* Once a conversation starts, the cues rest at the foot of the panel, just
-   above the input. The wrappers between the scroller and the cues are each
-   stretched to the scroller's height so the auto margin has room to push. */
-[data-copilot-sidebar] div:has(> div > [data-testid="copilot-scroll-content"]) {
-  display: flex;
-  flex-direction: column;
-  min-height: 100% !important; /* The library sets min-height inline. */
+   above the input, and the conversation scrolls behind them. The list of
+   messages keeps that much space free at its end. */
+[data-copilot-sidebar] {
+  --cues-height: 15rem;
+  --input-height: 6.25rem;
 }
-[data-copilot-sidebar] div:has(> [data-testid="copilot-scroll-content"]),
-[data-copilot-sidebar] [data-testid="copilot-scroll-content"],
-[data-copilot-sidebar] [data-testid="copilot-scroll-content"] > div {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  width: 100%;
+[data-testid="copilot-scroll-content"] div:has(> [data-testid="copilot-suggestions"]) {
+  position: absolute;
+  z-index: 5;
+  right: 1.75rem;
+  bottom: var(--input-height);
+  left: 1.75rem;
+  margin: 0;
+  padding: 1.5rem 0 0.75rem;
+  background: linear-gradient(to bottom, transparent, var(--color-black) 1.5rem);
+}
+[data-copilot-sidebar] [data-testid="copilot-scroll-content"] > div:has([data-testid="copilot-suggestions"]) {
+  padding-bottom: var(--cues-height);
 }
 [data-copilot-sidebar] [data-slot="suggestion-pill"] {
   position: relative;
@@ -391,7 +391,7 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
 }
 /* After a conversation starts, the cues sit lower and smaller under it. */
 [data-testid="copilot-scroll-content"] [data-slot="suggestion-pill"] {
-  min-height: 3rem;
+  min-height: 2.5rem;
   font-size: 1rem;
   color: var(--color-dim);
 }
@@ -446,25 +446,15 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
     0 var(--c)
   );
 }
-/* The analyst's reply: plain words behind a gold diamond. */
+/* The analyst's reply: plain words. */
 [data-testid="copilot-assistant-message"] {
-  position: relative;
-  margin-top: 1.5rem;
-  padding-left: 1.75rem;
   color: var(--color-white);
   font-size: 1.125rem;
   line-height: 1.55;
-  animation: analyst-say 640ms var(--ease-out) backwards;
 }
-[data-testid="copilot-assistant-message"]:has(.cpk\:prose:not([data-work-text] *) :is(p, li, pre, h1, h2, h3, h4, table, blockquote))::before {
-  content: "";
-  position: absolute;
-  left: 0.375rem;
-  top: 0.6em;
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--color-gold);
-  rotate: 45deg;
+[data-copilot-sidebar] [data-work-text="reply"]:has(p, li, pre, h1, h2, h3, h4, table, blockquote) {
+  margin-top: 0.5rem;
+  animation: analyst-say 640ms var(--ease-out) backwards;
 }
 /* Copy, rate and edit are for a desk, not a projector. */
 [data-copilot-sidebar] [data-testid="copilot-user-toolbar"],
@@ -742,48 +732,77 @@ html.dark body:has([data-copilot-sidebar][aria-hidden="false"]) {
 
 /* Messages fade out under the header: a line of text is never cut in half by its rule. */
 [data-copilot-sidebar] [data-sidebar-chat] {
-  -webkit-mask: linear-gradient(to bottom, transparent 0.25rem, #000 1.75rem);
-  mask: linear-gradient(to bottom, transparent 0.25rem, #000 1.75rem);
+  -webkit-mask: linear-gradient(to bottom, transparent 0, #000 0.875rem);
+  mask: linear-gradient(to bottom, transparent 0, #000 0.875rem);
 }
 
 /* The one line for a reply's work: "Working 4s", then "Worked for 9s". */
-[data-copilot-sidebar] [data-testid="copilot-work-summary"] {
-  position: relative;
-  margin-top: 1.25rem;
-  padding: 0 0 0 1.75rem;
-  border-radius: 0;
+[data-copilot-sidebar] div:has(> .analyst-work) {
+  padding: 1.25rem 0 0;
+}
+.analyst-work {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0;
   color: var(--color-dim);
   font-size: 0.9375rem;
   font-weight: 500;
+  cursor: pointer;
+  transition: color 200ms;
 }
-[data-copilot-sidebar] [data-testid="copilot-work-summary"]::before {
-  content: "";
-  position: absolute;
-  left: 0.375rem;
-  top: 50%;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-top: -0.25rem;
-  background: var(--color-line);
-  rotate: 45deg;
-}
-[data-copilot-sidebar] [data-testid="copilot-work-summary"][data-state="working"]::before {
-  background: var(--color-gold);
+.analyst-work[data-state="working"] {
+  cursor: default;
   animation: analyst-think 1400ms ease-in-out infinite;
 }
+.analyst-work-count {
+  font-size: 0.8125rem;
+  opacity: 0.7;
+}
+.analyst-work::after {
+  content: "";
+  align-self: center;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: -45deg;
+  transition: rotate 200ms;
+}
+.analyst-work[aria-expanded="true"]::after {
+  rotate: 45deg;
+}
+.analyst-work[data-state="working"]::after {
+  display: none;
+}
 @media (hover: hover) {
-  [data-copilot-sidebar] [data-testid="copilot-work-summary"]:hover {
+  .analyst-work[data-state="done"]:hover {
     color: var(--color-white);
   }
 }
+.analyst-work:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 4px;
+}
 @media (prefers-reduced-motion: reduce) {
-  [data-copilot-sidebar] [data-testid="copilot-work-summary"]::before {
-    animation: none;
+  .analyst-work {
+    animation: none !important;
   }
 }
 
-/* A reply with no words of its own holds only folded work: it takes no room and has no diamond. */
-[data-copilot-sidebar] [data-testid="copilot-assistant-message"]:not(:has(.cpk\:prose:not([data-work-text] *) :is(p, li, pre, h1, h2, h3, h4, table, blockquote))) {
-  margin-top: 0;
-  animation: none;
+/* While a reply is in the works its tool calls stay folded: the reply is
+   several short runs, and the rows would open and close with each one. */
+[data-copilot-sidebar] [data-testid="copilot-message-list"]:has(.analyst-work[data-state="working"]) .cpk\:grid:has(> div > .cpk\:py-1\.5),
+[data-copilot-sidebar] [data-testid="copilot-message-list"]:has(.analyst-work[data-state="working"]) .cpk\:grid:has(> div > [data-work-text="narration"]) {
+  grid-template-rows: 0fr !important;
+}
+/* Opened, the tool calls are one even list, whichever step made them. */
+[data-copilot-sidebar] .cpk\:grid > div > .cpk\:py-1\.5 {
+  padding-block: 0;
+}
+
+/* The cues hold the foot of the panel, so there is no jump-to-latest button over them. */
+[data-copilot-sidebar] [data-testid="copilot-scroll-to-bottom"],
+[data-copilot-sidebar] div:has(> [data-testid="copilot-scroll-to-bottom"]) {
+  display: none;
 }
